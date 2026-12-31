@@ -15,7 +15,7 @@ any decision.
 40 synthetic support tickets about 10 root causes (30 are repeats). The same agents, model and prompts ran twice per mode, so 80
 tickets per mode.
 
-**87% fewer tokens per ticket** (5,814 with Meko against 44,082 without), **35% fewer diagnostics on repeat problems**, and the same quality: 100% fixed on first contact with Meko, 100% without. 10 fixes were learned once and reused on 27 tickets in the first Meko run.
+**87% fewer tokens per ticket** (5,814 with Meko against 44,082 without), **35% fewer diagnostics on repeat problems**, and the same quality: of the 72 tickets the agents handled themselves, 100% were fixed on first contact with Meko and 100% without (refund tickets always go to a person). Most of the token saving comes from searching the help center instead of pasting it whole; on repeat problems, memory saves diagnostics, not tokens. 10 fixes were learned once and reused on 27 tickets in the first Meko run.
 
 | | First time, without Meko | First time, with Meko | Repeat, without Meko | Repeat, with Meko |
 |---|---:|---:|---:|---:|
@@ -48,6 +48,7 @@ ticket ─► triage agent ─► resolver A or B ─► diagnostics ─► revi
 * **Learn from every fix.** An approved new fix is saved with `memory_add`, with who learned it and on which ticket.
 * **Learn from people.** If the customer reopens, a human specialist solves it, and their fix replaces the wrong memory
   (`memory_delete_by_id`, then `memory_add`). Refunds always go to a person; that rule is enforced in code, not left to a model.
+  The reviewer that approves fixes is an AI agent; people come in for refunds and reopened tickets.
 * **Shared knowledge.** At the end of a run, fixes reused at least twice are promoted with `memory_promote` into the datapack's
   collective knowledge.
 * **Traces.** Each ticket is one Meko conversation: a turn whose plan lists every agent step and whose reasoning says why, and every
@@ -107,8 +108,13 @@ holding every agent step) of the free allowance, and creates one datapack; the f
   and 18 repeats); the free plan's 1,000 turns ran out before the rest. The numbers in this README come from the saved results, not
   from Meko, so they are unchanged.
 
-Everything is synthetic: AcmeBoard is a made-up product, and the tickets, logs and help center are invented. The set is small and the
-diagnostics are simulated. The point is the shape of the difference: repeat problems get cheaper, because the team remembers.
+* **The correction path did not fire in the final runs**: no answer was wrong, so no customer reopened. It fired 3 times in an earlier
+  development run with a stricter grader and earlier code (`results/dev-corrections-20261231-003705.json`: three reopened tickets,
+  each corrected by a person, the wrong memory deleted and the corrected one saved, then reused on later repeats).
+* **Repeat tickets with Meko use slightly more tokens than first-time ones** (the past fixes are added to the prompt). The token saving
+  is from search; what memory saves on repeats is diagnostics and a fix that was already checked.
+* Everything is synthetic: AcmeBoard is a made-up product, and the tickets, logs and help center are invented. The set is small and the
+  diagnostics are simulated.
 
 ## License
 

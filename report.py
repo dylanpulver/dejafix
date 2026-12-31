@@ -28,6 +28,8 @@ def agg(rows):
         "seconds": round(st.mean(r["ms"] for r in rows) / 1000, 1),
         "first_contact": round(100 * sum(r["first_contact"] for r in rows) / n),
         "human": sum(r["escalated"] for r in rows),
+        "ai_n": sum(not r["escalated"] for r in rows),
+        "ai_fc": round(100 * sum(r["first_contact"] for r in rows if not r["escalated"]) / max(1, sum(not r["escalated"] for r in rows))),
     }
 
 
@@ -90,7 +92,7 @@ def main():
     vid = {"tok_pct": pct(table["baseline"]["all"]["tokens"], table["meko"]["all"]["tokens"]),
            "meko_k": round(table["meko"]["all"]["tokens"] / 1000, 1), "base_k": round(table["baseline"]["all"]["tokens"] / 1000),
            "diag_pct": pct(table["baseline"]["repeat"]["diagnostics"], table["meko"]["repeat"]["diagnostics"]),
-           "fc_m": table["meko"]["all"]["first_contact"], "fc_b": table["baseline"]["all"]["first_contact"],
+           "fc_m": table["meko"]["all"]["ai_fc"], "fc_b": table["baseline"]["all"]["ai_fc"], "ai_n": table["meko"]["all"]["ai_n"],
            "learned": len(learning), "reuses": len(reuse_t), "cross": len(cross),
            "ex_ticket": tm[ex]["id"].replace("T-0", "").replace("T-", ""), "ex_agent": tm[ex]["resolver"].replace("-", " "),
            "ex_code": "the problem where " + WORLD_T.get(u.get("code"), "").lower() if u.get("code") else "", "ex_by": (u.get("learned_by") or "").replace("-", " "),

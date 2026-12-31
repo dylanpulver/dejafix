@@ -71,7 +71,8 @@ a{color:var(--accent)}
 
   <h2>Tokens per ticket, in the order tickets arrived</h2>
   <p class="muted">Every ticket, both runs. The baseline pastes the whole help center into each prompt, the usual way. Meko sends
-  only what context_search returns. Averaged over <span id="nruns"></span>.</p>
+  only what context_search returns. Most of the saving comes from searching instead of pasting everything; memory adds fewer
+  diagnostics on repeat problems. Averaged over <span id="nruns"></span>.</p>
   <div class="card">
     <div class="legend"><span><span class="sw" style="background:var(--series-2)"></span>Without Meko</span><span><span class="sw" style="background:var(--series-1)"></span>With Meko</span></div>
     <svg id="perTicket" width="100%" height="260" role="img" aria-label="Tokens per ticket, with and without Meko"></svg>
@@ -83,7 +84,8 @@ a{color:var(--accent)}
 
   <h2>Who learned what, and who used it</h2>
   <p class="muted">From the first Meko run. Each fix is saved once, by the agent or person who found it, and reused by others.
-  A red chip means the first fix was wrong: the customer reopened, a human corrected it, and the memory was replaced.</p>
+  A red chip would mean the first fix was wrong and a person replaced it; in the final runs no answer was wrong, so the correction
+  path did not fire (it fired 3 times in an earlier development run, saved in the repo).</p>
   <div class="card learn" id="learn"></div>
 
   <h2>Explain any decision</h2>
@@ -108,7 +110,7 @@ const reuses = D.traces.meko.filter(t => t.reused.length).length, cross = D.trac
 const tiles = [
   [pct(b.all.tokens, m.all.tokens) + "%", `fewer tokens per ticket: ${fmt(m.all.tokens)} with Meko against ${fmt(b.all.tokens)} without`],
   [pct(b.repeat.diagnostics, m.repeat.diagnostics) + "%", `fewer diagnostics on repeat problems: ${m.repeat.diagnostics} against ${b.repeat.diagnostics} per ticket`],
-  [`${m.all.first_contact}%`, `fixed on first contact with Meko, against ${b.all.first_contact}% without: the savings do not cost quality`],
+  [`${m.all.ai_fc}%`, `of the ${m.all.ai_n} tickets the agents handled themselves were fixed on first contact, against ${b.all.ai_fc}% without; refunds always go to a person`],
   [`${D.learning.length} → ${reuses}`, `fixes learned once, then reused on ${reuses} tickets; ${cross} of those by a different agent than the one who learned it`],
 ];
 $("#tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><div class="big">${v}</div><div class="lbl">${l}</div></div>`).join("");
@@ -201,8 +203,10 @@ ticket ends solved and the cost of a wrong answer shows up as a person's time.</
 <p><b>Meko used:</b> datapack, knowledge base, context_search, memory_add and memory_delete_by_id, memory_promote (fixes reused twice become shared knowledge),
 one conversation per ticket with the step plan and reasoning, track_token_usage on every model call, artifacts (each run's summary), and the self-learning status.
 ${D.meko_calls} Meko calls in the first Meko run.</p>
-<p class="muted">Limits: the tickets and diagnostics are synthetic and small; the grader is a keyword check, not a person. The point is the shape of the
-difference: repeat problems get cheaper and more often right, because the team remembers.</p>`;
+<p class="muted">Limits: the tickets and diagnostics are synthetic and small, and the grader is a keyword check, not a person. The reviewer that approves
+fixes is an AI agent; people come in for refunds and when a customer reopens a ticket. Repeat tickets with Meko use slightly more tokens than first-time
+ones, because the past fixes are added to the prompt; what memory saves on repeats is diagnostics and a fix that was already checked.
+In Meko, 28 of the first run's 40 tickets are saved as conversations (see the README).</p>`;
 </script>
 </body>
 </html>

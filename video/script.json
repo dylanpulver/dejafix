@@ -9,8 +9,8 @@
  {"frame": "slide:team", "lines": [
    "DejaFix is a team: a triage agent, two resolvers, and a reviewer, all sharing one Meko datapack.",
    "Before working on a ticket, a resolver calls context search. If another agent already solved this problem, it confirms the fix with one diagnostic and applies it.",
-   "New fixes are saved to memory only after the reviewer approves them.",
-   "And if a customer says a fix did not work, a human specialist corrects it, and the corrected fix replaces the wrong one for everyone."]},
+   "New fixes are saved to memory only after the reviewer agent approves them.",
+   "And if a customer says a fix did not work, a human specialist corrects it, and the corrected fix replaces the wrong one. In our final runs no answer was wrong, so that path was only exercised in development."]},
  {"frame": "slide:test", "lines": [
    "To measure it, we ran forty synthetic tickets about ten root causes through the same agents, twice.",
    "Once without Meko, pasting the whole help center into every prompt, the usual way. And once with Meko.",
@@ -18,12 +18,12 @@
  {"frame": "page:tiles", "lines": [
    "With Meko, each ticket used {tok_pct} percent fewer tokens: about {meko_k} thousand, against {base_k} thousand.",
    "Repeat problems needed {diag_pct} percent fewer diagnostics, because the fix was already known.",
-   "And quality held: {fc_m} percent fixed on first contact with Meko, against {fc_b} percent without."]},
+   "And quality held: of the {ai_n} tickets the agents handled themselves, {fc_m} percent were fixed on first contact with Meko, against {fc_b} percent without."]},
  {"frame": "page:chart", "lines": [
    "Here is every ticket in the order it arrived. The orange bars are the team without Meko; the blue bars are the team with it.",
-   "The gap is there from the first ticket, because Meko sends only the relevant slice of the help center, and it stays there as the team learns."]},
+   "The gap is there from the first ticket, because Meko sends only the relevant slice of the help center instead of all of it. That is where most of the saving comes from."]},
  {"frame": "page:table", "lines": [
-   "Split by first-time and repeat problems, the repeats are where memory pays off: fewer diagnostics, and a fix that has already been checked."]},
+   "Split by first-time and repeat problems, memory pays off on the repeats in diagnostics, not tokens: fewer checks, and a fix that a colleague already got approved."]},
  {"frame": "page:learn", "lines": [
    "This is who learned what. Each fix is saved once, by the agent or person who found it.",
    "{learned} fixes were learned and then reused on {reuses} tickets, {cross} of them by a different agent than the one who learned it.",
@@ -32,8 +32,8 @@
    "Any decision can be explained from its trace. On ticket {ex_ticket}, {ex_agent} recognized {ex_code}, which {ex_by} had solved on ticket {ex_src}.",
    "It ran one diagnostic to confirm it, applied the fix, and the reviewer approved it. Every step shows the tokens it cost."]},
  {"frame": "meko:portal", "lines": [
-   "In Meko, each ticket is a conversation with its steps and token usage, next to the approved fixes in memory, the shared knowledge they were promoted to, and the help center."]},
+   "In Meko, the tickets are saved as conversations with their steps, next to the approved fixes in memory, the shared knowledge they were promoted to, and the help center."]},
  {"frame": "slide:close", "lines": [
-   "Repeat problems get cheaper, because one agent's fix becomes every agent's starting point, and a person's correction reaches everyone.",
+   "Searching instead of stuffing makes every ticket cheaper, and shared memory means one agent's approved fix becomes every agent's starting point.",
    "The code, the data and this report are open source on GitHub."]}
 ]
