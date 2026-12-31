@@ -111,7 +111,7 @@ holding every agent step) of the free allowance, and creates one datapack; the f
 * **The correction path did not fire in the final runs**: no answer was wrong, so no customer reopened. It fired 3 times in an earlier
   development run with a stricter grader and earlier code (`results/dev-corrections-20261231-003705.json`: three reopened tickets,
   each corrected by a person, the wrong memory deleted and the corrected one saved, then reused on later repeats).
-* **Repeat tickets with Meko use slightly more tokens than first-time ones** (the past fixes are added to the prompt). The token saving
+* **Repeat tickets with Meko use about 30% more tokens than first-time ones** (6,163 against 4,765) (the past fixes are added to the prompt). The token saving
   is from search; what memory saves on repeats is diagnostics and a fix that was already checked.
 * Everything is synthetic: AcmeBoard is a made-up product, and the tickets, logs and help center are invented. The set is small and the
   diagnostics are simulated.
