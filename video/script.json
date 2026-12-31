@@ -10,9 +10,9 @@
    "DejaFix is a team: a triage agent, two resolvers, and a reviewer, all sharing one Meko datapack.",
    "Before working on a ticket, a resolver calls context search. If another agent already solved this problem, it confirms the fix with one diagnostic and applies it.",
    "New fixes are saved to memory only after the reviewer agent approves them.",
-   "And if a customer says a fix did not work, a human specialist corrects it, and the corrected fix replaces the wrong one. In our final runs no answer was wrong, so that path was only exercised in development."]},
+   "And if a customer says a fix did not work, a human specialist corrects it, and the corrected fix replaces the wrong one. In the final runs no answer was wrong, so that path was only exercised in development."]},
  {"frame": "slide:test", "lines": [
-   "To measure it, we ran forty synthetic tickets about ten root causes through the same agents, twice.",
+   "To measure it, the project ran forty synthetic tickets about ten root causes through the same agents, twice.",
    "Once without Meko, pasting the whole help center into every prompt, the usual way. And once with Meko.",
    "Same model, same prompts, same diagnostics, two runs of each."]},
  {"frame": "page:tiles", "lines": [
