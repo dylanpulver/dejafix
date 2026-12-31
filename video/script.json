@@ -1,0 +1,39 @@
+[
+ {"frame": "slide:title", "lines": [
+   "This is DejaFix: support agents that never solve the same ticket twice.",
+   "It is built on Meko for ContextCon, in the Never Solve It Twice theme."]},
+ {"frame": "slide:problem", "lines": [
+   "Support teams see the same problems again and again.",
+   "When an AI agent fixes one, the fix lives only in that conversation.",
+   "The next agent starts from zero. It pays for the same tokens, runs the same steps, and may give a different answer."]},
+ {"frame": "slide:team", "lines": [
+   "DejaFix is a team: a triage agent, two resolvers, and a reviewer, all sharing one Meko datapack.",
+   "Before working on a ticket, a resolver calls context search. If another agent already solved this problem, it confirms the fix with one diagnostic and applies it.",
+   "New fixes are saved to memory only after the reviewer approves them.",
+   "And if a customer says a fix did not work, a human specialist corrects it, and the corrected fix replaces the wrong one for everyone."]},
+ {"frame": "slide:test", "lines": [
+   "To measure it, we ran forty synthetic tickets about ten root causes through the same agents, twice.",
+   "Once without Meko, pasting the whole help center into every prompt, the usual way. And once with Meko.",
+   "Same model, same prompts, same diagnostics, two runs of each."]},
+ {"frame": "page:tiles", "lines": [
+   "With Meko, each ticket used {tok_pct} percent fewer tokens: about {meko_k} thousand, against {base_k} thousand.",
+   "Repeat problems needed {diag_pct} percent fewer diagnostics, because the fix was already known.",
+   "And quality held: {fc_m} percent fixed on first contact with Meko, against {fc_b} percent without."]},
+ {"frame": "page:chart", "lines": [
+   "Here is every ticket in the order it arrived. The orange bars are the team without Meko; the blue bars are the team with it.",
+   "The gap is there from the first ticket, because Meko sends only the relevant slice of the help center, and it stays there as the team learns."]},
+ {"frame": "page:table", "lines": [
+   "Split by first-time and repeat problems, the repeats are where memory pays off: fewer diagnostics, and a fix that has already been checked."]},
+ {"frame": "page:learn", "lines": [
+   "This is who learned what. Each fix is saved once, by the agent or person who found it.",
+   "{learned} fixes were learned and then reused on {reuses} tickets, {cross} of them by a different agent than the one who learned it.",
+   "Fixes reused at least twice are promoted from memory into the datapack's shared knowledge."]},
+ {"frame": "page:explorer", "lines": [
+   "Any decision can be explained from its trace. On ticket {ex_ticket}, {ex_agent} recognized {ex_code}, which {ex_by} had solved on ticket {ex_src}.",
+   "It ran one diagnostic to confirm it, applied the fix, and the reviewer approved it. Every step shows the tokens it cost."]},
+ {"frame": "meko:portal", "lines": [
+   "In Meko, each ticket is a conversation with its steps and token usage, next to the approved fixes in memory, the shared knowledge they were promoted to, and the help center."]},
+ {"frame": "slide:close", "lines": [
+   "Repeat problems get cheaper, because one agent's fix becomes every agent's starting point, and a person's correction reaches everyone.",
+   "The code, the data and this report are open source on GitHub."]}
+]

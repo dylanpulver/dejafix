@@ -1,0 +1,9 @@
+[project]
+name = "dejafix"
+version = "0.1.0"
+description = "Support agents that never solve the same ticket twice, on Meko shared memory"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "openai>=3.77.0",
+]

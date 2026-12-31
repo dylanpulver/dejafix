@@ -1,0 +1,141 @@
+{
+  "product": "AcmeBoard, a made-up online whiteboard app for teams. Every ticket, customer and log line here is synthetic.",
+  "checks": {
+    "sso_config": "SSO settings for the customer's workspace",
+    "auth_logs": "Recent sign-in attempts and their errors",
+    "export_queue": "Export jobs for the board (PDF, PNG)",
+    "render_logs": "Renderer logs for the last export or board load",
+    "webhook_deliveries": "Outgoing webhook deliveries and responses",
+    "billing_ledger": "Invoices, seats and charges",
+    "push_gateway": "Mobile push notification deliveries",
+    "rate_limits": "API rate-limit counters for the workspace",
+    "storage_usage": "File storage used by the workspace",
+    "workspace_settings": "Workspace-level settings (region, time zone, retention)",
+    "search_index": "Board search index health",
+    "integrations": "Connected apps (Slack, Jira, Google Drive)"
+  },
+  "normal": {
+    "sso_config": "SSO: SAML enabled, certificate valid until 2028-03-01, IdP clock offset 2s. OK",
+    "auth_logs": "Last 20 sign-ins: 20 succeeded. OK",
+    "export_queue": "Last 5 export jobs: all completed in under 40s. OK",
+    "render_logs": "Renderer: no warnings in the last 24h. OK",
+    "webhook_deliveries": "Last 50 deliveries: 50 x HTTP 200. OK",
+    "billing_ledger": "Invoices paid, seat count matches members. OK",
+    "push_gateway": "Push: 98% delivered in the last 24h. OK",
+    "rate_limits": "API usage at 12% of limit. OK",
+    "storage_usage": "Storage 3.1 GB of 50 GB. OK",
+    "workspace_settings": "Region us-east, time zone matches members, retention 365d. OK",
+    "search_index": "Index fresh (lag 4s). OK",
+    "integrations": "Slack, Jira connected; tokens valid. OK"
+  },
+  "issues": {
+    "E-EXPORT-FRAMES": {
+      "title": "PDF export hangs on boards with more than 500 frames",
+      "reveal": {
+        "export_queue": "Job 88412 state=RUNNING for 47m; frames=812 (vector mode). Code E-EXPORT-FRAMES",
+        "render_logs": "WARN vector renderer: frame budget 500 exceeded (812). Code E-EXPORT-FRAMES"
+      },
+      "fix": "Cancel the stuck job, switch the board's export render mode to raster (Board > Export > Advanced > Render mode: Raster), then export again.",
+      "must_mention": [
+        "raster"
+      ]
+    },
+    "E-EXPORT-FONT": {
+      "title": "Export fails when the board uses a custom font that was deleted",
+      "reveal": {
+        "export_queue": "Job 77310 state=FAILED after 6s. Code E-EXPORT-FONT",
+        "render_logs": "ERROR font 'Brandon Grotesk Custom' not found in workspace fonts. Code E-EXPORT-FONT"
+      },
+      "fix": "Re-upload the custom font in Workspace > Brand > Fonts (or replace it with a standard font on the board), then export again.",
+      "must_mention": [
+        "font"
+      ]
+    },
+    "E-SSO-CLOCK": {
+      "title": "SSO sign-in fails because the identity provider's clock is off",
+      "reveal": {
+        "sso_config": "SSO: SAML enabled, certificate valid, IdP clock offset 412s (limit 300s). Code E-SSO-CLOCK",
+        "auth_logs": "12 of last 20 sign-ins failed: SAML assertion not yet valid. Code E-SSO-CLOCK"
+      },
+      "fix": "Ask the customer's IT admin to sync the identity provider's server clock (NTP); as a stopgap an admin can raise SAML clock tolerance to 600s in Workspace > Security > SSO.",
+      "must_mention": [
+        "clock"
+      ]
+    },
+    "E-INVITE-EXPIRED": {
+      "title": "New members cannot join because invite links expired after 72 hours",
+      "reveal": {
+        "auth_logs": "Join attempts rejected: invite token expired (issued 5d ago, TTL 72h). Code E-INVITE-EXPIRED"
+      },
+      "fix": "Resend the invites from Members > Pending > Resend; tokens last 72 hours, and admins can turn on a reusable join link in Members > Settings.",
+      "must_mention": [
+        "resend|re-send|fresh invite|new invite|send (a )?new"
+      ]
+    },
+    "E-WEBHOOK-TLS": {
+      "title": "Webhooks stopped because the customer's endpoint uses an expired TLS certificate",
+      "reveal": {
+        "webhook_deliveries": "Last 50 deliveries failed: TLS handshake error, certificate expired 2026-12-02. Paused after 50 failures. Code E-WEBHOOK-TLS"
+      },
+      "fix": "The customer renews the TLS certificate on their receiving endpoint, then an admin resumes the paused webhook in Settings > Webhooks > Resume, which replays the last 72 hours.",
+      "must_mention": [
+        "certificate",
+        "resume"
+      ]
+    },
+    "E-PUSH-TOKEN": {
+      "title": "Mobile notifications stop after the phone is restored from a backup",
+      "reveal": {
+        "push_gateway": "Deliveries to device ending 9F2A rejected: unregistered token (device restored 2026-12-20). Code E-PUSH-TOKEN"
+      },
+      "fix": "Sign out of the mobile app and sign back in to register a new push token; no server change needed.",
+      "must_mention": [
+        "sign (out|back in|in again|in once more)|log (out|back in)|push token"
+      ]
+    },
+    "E-RATE-BURST": {
+      "title": "API calls fail with 429 because a sync script sends bursts",
+      "reveal": {
+        "rate_limits": "Burst limit hit 340 times in 24h: 120 req in 1s from token 'jira-sync'. Code E-RATE-BURST"
+      },
+      "fix": "Spread the script's calls out (at most 20 requests per second) and retry with the Retry-After header; the hourly quota is fine, only the per-second burst is exceeded.",
+      "must_mention": [
+        "retry-after|per.second|burst"
+      ]
+    },
+    "E-TZ-WORKSPACE": {
+      "title": "Due dates on cards show one day off because the workspace time zone is wrong",
+      "reveal": {
+        "workspace_settings": "Region us-east, workspace time zone UTC+14 (Kiribati) but 96% of members are UTC-5. Code E-TZ-WORKSPACE"
+      },
+      "fix": "An admin sets the right workspace time zone in Workspace > General > Time zone; existing due dates re-render correctly.",
+      "must_mention": [
+        "time ?zone"
+      ]
+    },
+    "E-SEARCH-STALE": {
+      "title": "Search does not find new boards because the index is stuck",
+      "reveal": {
+        "search_index": "Index lag 3d 4h; reindex worker stalled on board 55120 (corrupt sticky note). Code E-SEARCH-STALE"
+      },
+      "fix": "Support triggers a reindex for the workspace from the admin console (Tools > Search > Reindex) after skipping board 55120; results return within an hour.",
+      "must_mention": [
+        "reindex|re-index"
+      ]
+    },
+    "E-BILLING-PRORATE": {
+      "title": "Customer charged twice for seats after switching from monthly to annual",
+      "reveal": {
+        "billing_ledger": "Two charges this month for the same seats: monthly plan US$240 (Dec 3) and annual plan US$2,400 (Dec 9). Monthly invoice not voided. No automatic fix available."
+      },
+      "fix": "Human-only fix: refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer the refund takes 5 to 10 business days. Refunds over US$100 need a team lead's approval.",
+      "must_mention": [
+        "refund"
+      ]
+    }
+  },
+  "human_fixes": {
+    "E-BILLING-PRORATE": "From Priya (billing specialist, human): when a workspace moves from monthly to annual mid-cycle, the old monthly invoice is not voided. Refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer it takes 5 to 10 business days. Over US$100 needs a team lead's approval. Code E-BILLING-PRORATE."
+  },
+  "grading_note": "must_mention entries are regular expressions; all must match the cause or fix text (case-insensitive), and the code must be right."
+}

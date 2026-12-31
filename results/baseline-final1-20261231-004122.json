@@ -1,0 +1,3401 @@
+{
+ "mode": "baseline",
+ "model": "gpt-5.4-mini",
+ "datapack_id": null,
+ "started": "2026-12-31T00:38:13",
+ "seconds": 188.5,
+ "tickets": [
+  {
+   "ticket": {
+    "id": "T-001",
+    "issue": "E-EXPORT-FRAMES",
+    "text": "Our PDF export has been spinning for almost an hour. It's our big quarterly planning board."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "high",
+      "first_checks": [
+       "export_queue",
+       "render_logs"
+      ]
+     },
+     "tokens": 166
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 88412 state=RUNNING for 47m; frames=812 (vector mode). Code E-EXPORT-FRAMES"
+     },
+     "tokens": 20775
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "WARN vector renderer: frame budget 500 exceeded (812). Code E-EXPORT-FRAMES"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FRAMES",
+      "cause": "The PDF export is stuck because the board is too large for vector rendering. The export queue shows job 88412 running for 47m on a board with 812 frames, and render logs warn that the vector renderer frame budget of 500 was exceeded.",
+      "fix_steps": "Open the board and go to Board > Export > Advanced. Change Render mode from Vector to Raster, and if you do not need the whole canvas, choose Frames only instead of Whole board. Then start a new PDF export. For very large planning boards, Raster or a smaller export scope is more reliable.",
+      "confirm_with": "export_queue",
+      "customer_reply": "I found the issue: this export is too large for the current vector rendering path. Please retry the export from Board > Export > Advanced with Raster selected, or export Frames only if that is enough for your deck. That should let the file finish normally.",
+      "used_memory_ids": []
+     },
+     "tokens": 21043
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnosed error code E-EXPORT-FRAMES, gives a concrete fix with exact menu path (Board > Export > Advanced), includes a plain-language customer reply, and the code appears in the diagnostic evidence. Confirmation uses export_queue."
+     },
+     "tokens": 795
+    }
+   ],
+   "tokens_in": 42431,
+   "tokens_out": 348,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FRAMES",
+    "cause": "The PDF export is stuck because the board is too large for vector rendering. The export queue shows job 88412 running for 47m on a board with 812 frames, and render logs warn that the vector renderer frame budget of 500 was exceeded.",
+    "fix_steps": "Open the board and go to Board > Export > Advanced. Change Render mode from Vector to Raster, and if you do not need the whole canvas, choose Frames only instead of Whole board. Then start a new PDF export. For very large planning boards, Raster or a smaller export scope is more reliable.",
+    "confirm_with": "export_queue",
+    "customer_reply": "I found the issue: this export is too large for the current vector rendering path. Please retry the export from Board > Export > Advanced with Raster selected, or export Frames only if that is enough for your deck. That should let the file finish normally.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4397,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42779
+  },
+  {
+   "ticket": {
+    "id": "T-002",
+    "issue": "E-SSO-CLOCK",
+    "text": "Half my team can't sign in with Okta this morning. It says the assertion isn't valid yet?"
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "sign-in",
+      "urgency": "high",
+      "first_checks": [
+       "sso_config",
+       "auth_logs"
+      ]
+     },
+     "tokens": 170
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "sso_config",
+      "result": "SSO: SAML enabled, certificate valid, IdP clock offset 412s (limit 300s). Code E-SSO-CLOCK"
+     },
+     "tokens": 20748
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "12 of last 20 sign-ins failed: SAML assertion not yet valid. Code E-SSO-CLOCK"
+     },
+     "tokens": 20809
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-SSO-CLOCK",
+      "cause": "Okta's clock is ahead of AcmeBoard's allowed SAML clock tolerance. The SSO config shows an IdP clock offset of 412 seconds, which is over the 300 second limit, and auth logs confirm SAML assertions are failing as 'not yet valid.'",
+      "fix_steps": "1. In AcmeBoard, go to Workspace > Security.\n2. In the SSO section, open the SAML 2.0 settings.\n3. Check the Clock tolerance setting.\n4. If your identity team needs this workspace to accept the current offset, raise the tolerance to cover the IdP clock skew, then save.\n5. Also have the Okta admin check the Okta system time and sync it to the correct time source.\n6. Retest sign-in from Okta after the time is aligned and the setting is saved.",
+      "confirm_with": "Run sso_config again and confirm the IdP clock offset is back within the clock tolerance, and check auth_logs for SAML assertion failures stopping.",
+      "customer_reply": "Thanks for the report. We found the sign-in problem: Okta\u2019s clock is out of sync with AcmeBoard, so the SAML login is being rejected as too early. Please have your Okta admin fix the time sync, or raise the SAML clock tolerance in Workspace > Security if that is allowed for your setup. Once the times match, sign-in should work again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21163
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnosed error code E-SSO-CLOCK from the evidence, gives concrete fix steps with the exact menu path Workspace > Security > SAML 2.0 settings, and includes a plain-language customer reply. It does not ask for sensitive data or promise anything improper."
+     },
+     "tokens": 928
+    }
+   ],
+   "tokens_in": 63360,
+   "tokens_out": 458,
+   "llm_calls": 5,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SSO-CLOCK",
+    "cause": "Okta's clock is ahead of AcmeBoard's allowed SAML clock tolerance. The SSO config shows an IdP clock offset of 412 seconds, which is over the 300 second limit, and auth logs confirm SAML assertions are failing as 'not yet valid.'",
+    "fix_steps": "1. In AcmeBoard, go to Workspace > Security.\n2. In the SSO section, open the SAML 2.0 settings.\n3. Check the Clock tolerance setting.\n4. If your identity team needs this workspace to accept the current offset, raise the tolerance to cover the IdP clock skew, then save.\n5. Also have the Okta admin check the Okta system time and sync it to the correct time source.\n6. Retest sign-in from Okta after the time is aligned and the setting is saved.",
+    "confirm_with": "Run sso_config again and confirm the IdP clock offset is back within the clock tolerance, and check auth_logs for SAML assertion failures stopping.",
+    "customer_reply": "Thanks for the report. We found the sign-in problem: Okta\u2019s clock is out of sync with AcmeBoard, so the SAML login is being rejected as too early. Please have your Okta admin fix the time sync, or raise the SAML clock tolerance in Workspace > Security if that is allowed for your setup. Once the times match, sign-in should work again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 6337,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 63818
+  },
+  {
+   "ticket": {
+    "id": "T-003",
+    "issue": "E-WEBHOOK-TLS",
+    "text": "Our Slack bot stopped getting AcmeBoard webhooks sometime this week. Nothing changed on our side."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "webhooks",
+      "urgency": "normal",
+      "first_checks": [
+       "webhook_deliveries",
+       "integrations"
+      ]
+     },
+     "tokens": 172
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "webhook_deliveries",
+      "result": "Last 50 deliveries failed: TLS handshake error, certificate expired 2026-12-02. Paused after 50 failures. Code E-WEBHOOK-TLS"
+     },
+     "tokens": 20752
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-WEBHOOK-TLS",
+      "cause": "AcmeBoard stopped delivering webhooks because the webhook endpoint\u2019s TLS certificate expired on 2026-12-02. The webhook was paused after 50 failed deliveries.",
+      "fix_steps": "1. Update the TLS certificate on the Slack bot webhook endpoint so it is valid again.\n2. In AcmeBoard, go to Workspace > Settings > Webhooks.\n3. Open the paused webhook and select Resume.\n4. Confirm deliveries restart by checking the webhook delivery status in Workspace > Settings > Webhooks.",
+      "confirm_with": "webhook_deliveries",
+      "customer_reply": "We found why the webhook stopped: the TLS certificate on the receiving endpoint expired, so AcmeBoard paused the webhook after repeated delivery failures. Once the certificate is renewed, resume the webhook in Workspace > Settings > Webhooks and deliveries should start again.",
+      "used_memory_ids": []
+     },
+     "tokens": 20992
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-WEBHOOK-TLS, gives a concrete fix with the exact menu path Workspace > Settings > Webhooks, and includes a plain-language customer reply. The diagnostic evidence matches the named code and confirms the cause. No policy issues found."
+     },
+     "tokens": 769
+    }
+   ],
+   "tokens_in": 42372,
+   "tokens_out": 313,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-WEBHOOK-TLS",
+    "cause": "AcmeBoard stopped delivering webhooks because the webhook endpoint\u2019s TLS certificate expired on 2026-12-02. The webhook was paused after 50 failed deliveries.",
+    "fix_steps": "1. Update the TLS certificate on the Slack bot webhook endpoint so it is valid again.\n2. In AcmeBoard, go to Workspace > Settings > Webhooks.\n3. Open the paused webhook and select Resume.\n4. Confirm deliveries restart by checking the webhook delivery status in Workspace > Settings > Webhooks.",
+    "confirm_with": "webhook_deliveries",
+    "customer_reply": "We found why the webhook stopped: the TLS certificate on the receiving endpoint expired, so AcmeBoard paused the webhook after repeated delivery failures. Once the certificate is renewed, resume the webhook in Workspace > Settings > Webhooks and deliveries should start again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 5113,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42685
+  },
+  {
+   "ticket": {
+    "id": "T-004",
+    "issue": "E-EXPORT-FONT",
+    "text": "Export to PDF fails right away with a generic error. Worked fine last month."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "normal",
+      "first_checks": [
+       "export_queue",
+       "render_logs"
+      ]
+     },
+     "tokens": 164
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 77310 state=FAILED after 6s. Code E-EXPORT-FONT"
+     },
+     "tokens": 20741
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "ERROR font 'Brandon Grotesk Custom' not found in workspace fonts. Code E-EXPORT-FONT"
+     },
+     "tokens": 20790
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FONT",
+      "cause": "The PDF export is failing because the board uses the custom font 'Brandon Grotesk Custom', but that font is no longer available in the workspace fonts.",
+      "fix_steps": "1. Open the workspace and go to Workspace > Brand.\n2. Check whether 'Brandon Grotesk Custom' is still listed under Custom fonts.\n3. If it was removed or replaced, re-upload the correct font file, or update the board text to use a font that is available in the workspace.\n4. Save the brand settings.\n5. Retry the export from Board > Export.\n6. If the board still needs that exact font, keep it in Workspace > Brand so future exports can render it correctly.",
+      "confirm_with": "Check render_logs again; the export should no longer show E-EXPORT-FONT and should complete without the missing-font error.",
+      "customer_reply": "I found the cause: the export is using a custom font that the workspace can\u2019t find right now. Please check Workspace > Brand, restore that font or switch the board to an available font, then try the export again. Once the font is available, the PDF export should work normally.",
+      "used_memory_ids": []
+     },
+     "tokens": 21086
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-EXPORT-FONT, gives a concrete fix with exact menu paths (Workspace > Brand, Board > Export), includes a short customer-friendly reply, and the error code is present in the evidence. It also includes a confirmation check via render_logs."
+     },
+     "tokens": 852
+    }
+   ],
+   "tokens_in": 63236,
+   "tokens_out": 397,
+   "llm_calls": 5,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FONT",
+    "cause": "The PDF export is failing because the board uses the custom font 'Brandon Grotesk Custom', but that font is no longer available in the workspace fonts.",
+    "fix_steps": "1. Open the workspace and go to Workspace > Brand.\n2. Check whether 'Brandon Grotesk Custom' is still listed under Custom fonts.\n3. If it was removed or replaced, re-upload the correct font file, or update the board text to use a font that is available in the workspace.\n4. Save the brand settings.\n5. Retry the export from Board > Export.\n6. If the board still needs that exact font, keep it in Workspace > Brand so future exports can render it correctly.",
+    "confirm_with": "Check render_logs again; the export should no longer show E-EXPORT-FONT and should complete without the missing-font error.",
+    "customer_reply": "I found the cause: the export is using a custom font that the workspace can\u2019t find right now. Please check Workspace > Brand, restore that font or switch the board to an available font, then try the export again. Once the font is available, the PDF export should work normally.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 6093,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 63633
+  },
+  {
+   "ticket": {
+    "id": "T-005",
+    "issue": "E-PUSH-TOKEN",
+    "text": "I don't get mobile notifications anymore since I set up my new phone."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "notifications",
+      "urgency": "normal",
+      "first_checks": [
+       "push_gateway",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 162
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "push_gateway",
+      "result": "Deliveries to device ending 9F2A rejected: unregistered token (device restored 2026-12-20). Code E-PUSH-TOKEN"
+     },
+     "tokens": 20771
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-PUSH-TOKEN",
+      "cause": "The new phone has an unregistered mobile push token. The push gateway is rejecting deliveries to the old device token after the device was restored, so mobile notifications are no longer reaching the phone.",
+      "fix_steps": "1. On the new phone, open the AcmeBoard mobile app and sign in again with your account.\n2. In AcmeBoard, open your profile and go to Profile > Notifications.\n3. Make sure Mobile push is enabled for the notifications you want.\n4. If needed, sign out of the mobile app on the old phone so it stops using the old token.\n5. Send a test notification or wait for the next board activity to confirm the new device is receiving pushes.",
+      "confirm_with": "push_gateway",
+      "customer_reply": "Thanks \u2014 I found the issue. Your new phone needs to register its push token again, so notifications are being sent to the old device token. Signing in on the new phone should restore mobile notifications.",
+      "used_memory_ids": []
+     },
+     "tokens": 21055
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnostic error code E-PUSH-TOKEN shown in evidence, gives a concrete fix with clear steps in the mobile app and Profile > Notifications, and includes a short friendly customer reply. Confirmation is tied to push_gateway."
+     },
+     "tokens": 805
+    }
+   ],
+   "tokens_in": 42435,
+   "tokens_out": 358,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-PUSH-TOKEN",
+    "cause": "The new phone has an unregistered mobile push token. The push gateway is rejecting deliveries to the old device token after the device was restored, so mobile notifications are no longer reaching the phone.",
+    "fix_steps": "1. On the new phone, open the AcmeBoard mobile app and sign in again with your account.\n2. In AcmeBoard, open your profile and go to Profile > Notifications.\n3. Make sure Mobile push is enabled for the notifications you want.\n4. If needed, sign out of the mobile app on the old phone so it stops using the old token.\n5. Send a test notification or wait for the next board activity to confirm the new device is receiving pushes.",
+    "confirm_with": "push_gateway",
+    "customer_reply": "Thanks \u2014 I found the issue. Your new phone needs to register its push token again, so notifications are being sent to the old device token. Signing in on the new phone should restore mobile notifications.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 5119,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42793
+  },
+  {
+   "ticket": {
+    "id": "T-006",
+    "issue": "E-RATE-BURST",
+    "text": "Our Jira sync keeps failing with 429 Too Many Requests, but we're nowhere near our hourly quota."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "webhooks",
+      "urgency": "normal",
+      "first_checks": [
+       "rate_limits",
+       "webhook_deliveries"
+      ]
+     },
+     "tokens": 172
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "rate_limits",
+      "result": "Burst limit hit 340 times in 24h: 120 req in 1s from token 'jira-sync'. Code E-RATE-BURST"
+     },
+     "tokens": 20784
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "webhook_deliveries",
+      "result": "Last 50 deliveries: 50 x HTTP 200. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-RATE-BURST",
+      "cause": "The Jira sync token is hitting AcmeBoard's per-second burst limit, not the hourly quota. Diagnostics show 120 requests in 1 second from token 'jira-sync', which triggers E-RATE-BURST.",
+      "fix_steps": "1. Reduce the request burst from the Jira sync service that uses token 'jira-sync'. Batch updates instead of sending many small requests at once.\n2. Add client-side retry logic that waits and retries after a 429 response, using the Retry-After header.\n3. Spread sync jobs over time so they stay under AcmeBoard's 20 requests per second burst limit.\n4. If possible, switch high-volume reads or writes to webhook-driven sync rather than frequent polling.\n5. After changing the sync behavior, retry the Jira sync and watch for 429 responses to stop.",
+      "confirm_with": "rate_limits",
+      "customer_reply": "Your sync is hitting a burst limit, not the hourly limit. We found 120 requests in one second from the Jira sync token. Please slow the sync bursts, add retry handling for 429s, and spread the work out a bit. After that, the sync should start working again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21110
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnostic error code E-RATE-BURST, gives a concrete fix with steps, includes a plain-language customer reply, and cites the matching diagnostic evidence (rate_limits)."
+     },
+     "tokens": 846
+    }
+   ],
+   "tokens_in": 42509,
+   "tokens_out": 403,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-RATE-BURST",
+    "cause": "The Jira sync token is hitting AcmeBoard's per-second burst limit, not the hourly quota. Diagnostics show 120 requests in 1 second from token 'jira-sync', which triggers E-RATE-BURST.",
+    "fix_steps": "1. Reduce the request burst from the Jira sync service that uses token 'jira-sync'. Batch updates instead of sending many small requests at once.\n2. Add client-side retry logic that waits and retries after a 429 response, using the Retry-After header.\n3. Spread sync jobs over time so they stay under AcmeBoard's 20 requests per second burst limit.\n4. If possible, switch high-volume reads or writes to webhook-driven sync rather than frequent polling.\n5. After changing the sync behavior, retry the Jira sync and watch for 429 responses to stop.",
+    "confirm_with": "rate_limits",
+    "customer_reply": "Your sync is hitting a burst limit, not the hourly limit. We found 120 requests in one second from the Jira sync token. Please slow the sync bursts, add retry handling for 429s, and spread the work out a bit. After that, the sync should start working again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 5161,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42912
+  },
+  {
+   "ticket": {
+    "id": "T-007",
+    "issue": "E-TZ-WORKSPACE",
+    "text": "Every due date on our cards shows a day later than what we set. Very confusing for the team."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "dates",
+      "urgency": "normal",
+      "first_checks": [
+       "workspace_settings",
+       "render_logs"
+      ]
+     },
+     "tokens": 169
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, workspace time zone UTC+14 (Kiribati) but 96% of members are UTC-5. Code E-TZ-WORKSPACE"
+     },
+     "tokens": 20778
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "Renderer: no warnings in the last 24h. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-TZ-WORKSPACE",
+      "cause": "The workspace time zone is set to UTC+14 (Kiribati), while most members are in UTC-5. Card due dates are stored as calendar dates and shown in the workspace time zone, so the date can appear a day later for most of the team.",
+      "fix_steps": "1. Go to Workspace > General.\n2. Review the Time zone setting.\n3. Change the workspace time zone to the one your team uses most often, or to the standard you want for due dates.\n4. Save the change.\n5. Recheck a card due date in the board and confirm it matches the expected day for the team.",
+      "confirm_with": "workspace_settings",
+      "customer_reply": "I found the issue. Your workspace time zone is set to a value that makes due dates appear a day later for most of your team. Updating the workspace time zone in Workspace > General should fix the display.",
+      "used_memory_ids": []
+     },
+     "tokens": 21051
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-TZ-WORKSPACE, gives a concrete fix with the exact menu path Workspace > General, and includes a plain-language customer reply. The evidence supports the cause and confirm step."
+     },
+     "tokens": 795
+    }
+   ],
+   "tokens_in": 42447,
+   "tokens_out": 346,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-TZ-WORKSPACE",
+    "cause": "The workspace time zone is set to UTC+14 (Kiribati), while most members are in UTC-5. Card due dates are stored as calendar dates and shown in the workspace time zone, so the date can appear a day later for most of the team.",
+    "fix_steps": "1. Go to Workspace > General.\n2. Review the Time zone setting.\n3. Change the workspace time zone to the one your team uses most often, or to the standard you want for due dates.\n4. Save the change.\n5. Recheck a card due date in the board and confirm it matches the expected day for the team.",
+    "confirm_with": "workspace_settings",
+    "customer_reply": "I found the issue. Your workspace time zone is set to a value that makes due dates appear a day later for most of your team. Updating the workspace time zone in Workspace > General should fix the display.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4500,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42793
+  },
+  {
+   "ticket": {
+    "id": "T-008",
+    "issue": "E-INVITE-EXPIRED",
+    "text": "I invited three new hires last week and they all get an error when they click the link."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "members",
+      "urgency": "high",
+      "first_checks": [
+       "workspace_settings",
+       "auth_logs"
+      ]
+     },
+     "tokens": 167
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     },
+     "tokens": 20776
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "Join attempts rejected: invite token expired (issued 5d ago, TTL 72h). Code E-INVITE-EXPIRED"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-INVITE-EXPIRED",
+      "cause": "The member invitation links expired before the new hires clicked them. Auth logs show invite tokens were issued 5 days ago, and the token TTL is 72 hours.",
+      "fix_steps": "1. Go to Workspace > Members.\n2. Open Members > Pending.\n3. Cancel the expired invitations.\n4. Re-send new invites to the three new hires from Members > Invite.\n5. Ask each new hire to open the newest invite link right away.\n6. If they still cannot join, confirm the email address on the invite matches the address they are using.",
+      "confirm_with": "auth_logs",
+      "customer_reply": "I found the issue. The invite links expired before they were used. Please re-send the invites from Workspace > Members > Invite, and have each new hire open the new link. That should get them in.",
+      "used_memory_ids": []
+     },
+     "tokens": 21032
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Meets policy: the diagnostic evidence shows E-INVITE-EXPIRED, the resolution names the root cause and gives concrete steps with menu paths, and it includes a short customer-facing reply. Confirmation uses auth_logs, which matches the evidence."
+     },
+     "tokens": 775
+    }
+   ],
+   "tokens_in": 42419,
+   "tokens_out": 331,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-INVITE-EXPIRED",
+    "cause": "The member invitation links expired before the new hires clicked them. Auth logs show invite tokens were issued 5 days ago, and the token TTL is 72 hours.",
+    "fix_steps": "1. Go to Workspace > Members.\n2. Open Members > Pending.\n3. Cancel the expired invitations.\n4. Re-send new invites to the three new hires from Members > Invite.\n5. Ask each new hire to open the newest invite link right away.\n6. If they still cannot join, confirm the email address on the invite matches the address they are using.",
+    "confirm_with": "auth_logs",
+    "customer_reply": "I found the issue. The invite links expired before they were used. Please re-send the invites from Workspace > Members > Invite, and have each new hire open the new link. That should get them in.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4379,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42750
+  },
+  {
+   "ticket": {
+    "id": "T-009",
+    "issue": "E-SEARCH-STALE",
+    "text": "Search can't find any of the boards we made in the last few days."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "search",
+      "urgency": "normal",
+      "first_checks": [
+       "search_index",
+       "storage_usage"
+      ]
+     },
+     "tokens": 163
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "search_index",
+      "result": "Index lag 3d 4h; reindex worker stalled on board 55120 (corrupt sticky note). Code E-SEARCH-STALE"
+     },
+     "tokens": 20740
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-SEARCH-STALE",
+      "cause": "The search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note. New boards from the last few days are not being indexed, so search cannot find them.",
+      "fix_steps": "1. Open the affected board and remove or repair the corrupt sticky note on board 55120.\n2. Then go to the search/index maintenance area and restart or rerun the search reindex job for the workspace.\n3. After the reindex completes, test search again for one of the recent board titles.",
+      "confirm_with": "search_index",
+      "customer_reply": "Search is behind because one board has a bad sticky note that stopped reindexing. Once that note is fixed and the search index is rebuilt, the recent boards should start showing up again.",
+      "used_memory_ids": []
+     },
+     "tokens": 20969
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution matches the diagnostic evidence, which shows error code E-SEARCH-STALE. It gives a concrete root cause, exact fix steps, a customer-friendly explanation, and a confirmation check using search_index."
+     },
+     "tokens": 734
+    }
+   ],
+   "tokens_in": 42321,
+   "tokens_out": 285,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SEARCH-STALE",
+    "cause": "The search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note. New boards from the last few days are not being indexed, so search cannot find them.",
+    "fix_steps": "1. Open the affected board and remove or repair the corrupt sticky note on board 55120.\n2. Then go to the search/index maintenance area and restart or rerun the search reindex job for the workspace.\n3. After the reindex completes, test search again for one of the recent board titles.",
+    "confirm_with": "search_index",
+    "customer_reply": "Search is behind because one board has a bad sticky note that stopped reindexing. Once that note is fixed and the search index is rebuilt, the recent boards should start showing up again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4300,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42606
+  },
+  {
+   "ticket": {
+    "id": "T-010",
+    "issue": "E-BILLING-PRORATE",
+    "text": "We moved to the annual plan and now I see two charges for the same seats. Please fix."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "billing",
+      "urgency": "high",
+      "first_checks": [
+       "billing_ledger",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 169
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "billing_ledger",
+      "result": "Two charges this month for the same seats: monthly plan US$240 (Dec 3) and annual plan US$2,400 (Dec 9). Monthly invoice not voided. No automatic fix available."
+     },
+     "tokens": 20747
+    },
+    {
+     "agent": "resolver-b",
+     "action": "escalate",
+     "detail": {
+      "reason": "Billing issue requires review because diagnostics show duplicate charges after a monthly-to-annual plan change and no automatic fix is available. Refunds/credits must be handled by billing.",
+      "checked": "billing_ledger: monthly plan US$240 on Dec 3 and annual plan US$2,400 on Dec 9; monthly invoice not voided."
+     },
+     "tokens": 20890
+    },
+    {
+     "agent": "human",
+     "action": "solved",
+     "detail": {
+      "note": "From Priya (billing specialist, human): when a workspace moves from monthly to annual mid-cycle, the old monthly invoice is not voided. Refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer it takes 5 to 10 business days. Over US$100 needs a team lead's approval. Code E-BILLING-PRORATE."
+     }
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution matches the evidence: E-BILLING-PRORATE is shown in billing_ledger, the cause is concrete, and it was handled by a human specialist. It includes a clear fix path in Billing > Invoices > Refund prorated and a customer-facing reply. Note: the proposed refund action is human-only, which is appropriate here."
+     },
+     "tokens": 705
+    }
+   ],
+   "tokens_in": 42297,
+   "tokens_out": 214,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": true,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-BILLING-PRORATE",
+    "cause": "Customer charged twice for seats after switching from monthly to annual",
+    "fix_steps": "Human-only fix: refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer the refund takes 5 to 10 business days. Refunds over US$100 need a team lead's approval.",
+    "confirm_with": "billing_ledger",
+    "customer_reply": "A specialist has taken this on; you'll hear back today.",
+    "by": "human"
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 3940,
+   "correct": true,
+   "repeat": false,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42511
+  },
+  {
+   "ticket": {
+    "id": "T-011",
+    "issue": "E-EXPORT-FRAMES",
+    "text": "Exporting our product roadmap board just never finishes. The progress bar sits at 90%."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "normal",
+      "first_checks": [
+       "export_queue",
+       "storage_usage"
+      ]
+     },
+     "tokens": 166
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 88412 state=RUNNING for 47m; frames=812 (vector mode). Code E-EXPORT-FRAMES"
+     },
+     "tokens": 20775
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "storage_usage",
+      "result": "Storage 3.1 GB of 50 GB. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FRAMES",
+      "cause": "The export job is still running because this board is very large: 812 frames in vector mode. The export queue shows the job has been running for 47 minutes, which matches a long-running large export rather than a storage problem.",
+      "fix_steps": "1. Open the board.\n2. Go to Board > Export > Advanced.\n3. Change the scope to Frames only if you do not need the whole canvas.\n4. If the file still stalls, switch Render mode from Vector to Raster.\n5. Start a new export from Board > Export.\n6. Leave the export queue job running or cancel the stuck job if your workspace allows that, then retry with the lighter settings.",
+      "confirm_with": "export_queue",
+      "customer_reply": "Thanks for the report. The export is getting stuck on a very large board export, not on storage. Please try exporting fewer frames, or switch the export render mode to Raster, then start it again. That should help it finish.",
+      "used_memory_ids": []
+     },
+     "tokens": 21057
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnostic error code E-EXPORT-FRAMES found in evidence, gives concrete fix steps with exact menu paths, includes a plain-language customer reply, and the confirmation check matches the diagnostic evidence (export_queue)."
+     },
+     "tokens": 805
+    }
+   ],
+   "tokens_in": 42439,
+   "tokens_out": 364,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FRAMES",
+    "cause": "The export job is still running because this board is very large: 812 frames in vector mode. The export queue shows the job has been running for 47 minutes, which matches a long-running large export rather than a storage problem.",
+    "fix_steps": "1. Open the board.\n2. Go to Board > Export > Advanced.\n3. Change the scope to Frames only if you do not need the whole canvas.\n4. If the file still stalls, switch Render mode from Vector to Raster.\n5. Start a new export from Board > Export.\n6. Leave the export queue job running or cancel the stuck job if your workspace allows that, then retry with the lighter settings.",
+    "confirm_with": "export_queue",
+    "customer_reply": "Thanks for the report. The export is getting stuck on a very large board export, not on storage. Please try exporting fewer frames, or switch the export render mode to Raster, then start it again. That should help it finish.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4187,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42803
+  },
+  {
+   "ticket": {
+    "id": "T-012",
+    "issue": "E-SSO-CLOCK",
+    "text": "SSO login broken for our org since the weekend, error mentions SAML timing."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "sign-in",
+      "urgency": "high",
+      "first_checks": [
+       "sso_config",
+       "auth_logs"
+      ]
+     },
+     "tokens": 167
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "sso_config",
+      "result": "SSO: SAML enabled, certificate valid, IdP clock offset 412s (limit 300s). Code E-SSO-CLOCK"
+     },
+     "tokens": 20777
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "12 of last 20 sign-ins failed: SAML assertion not yet valid. Code E-SSO-CLOCK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-SSO-CLOCK",
+      "cause": "The identity provider clock is 412 seconds ahead of AcmeBoard, which is beyond the 300-second SAML clock tolerance. That makes SAML assertions appear not yet valid during sign-in.",
+      "fix_steps": "1. Open the workspace as an owner or admin.\n2. Go to Workspace > Security.\n3. In the SSO section, review the IdP clock offset and SAML settings.\n4. Correct the time sync on the identity provider side so its clock matches real time more closely.\n5. If needed for a temporary workaround, adjust the SAML clock tolerance in Workspace > Security > SSO, but keep it as low as practical.\n6. Save the SSO settings, then test sign-in again with a member account.",
+      "confirm_with": "Run sso_config again and confirm the IdP clock offset is within the 300-second tolerance and no E-SSO-CLOCK is shown. auth_logs should stop showing 'SAML assertion not yet valid'.",
+      "customer_reply": "We found the issue: your SSO provider\u2019s clock is out of sync, so AcmeBoard is rejecting the SAML login as too early. Once the time on the SSO side is corrected, sign-in should work again. If you want, I can also help you verify the SSO settings after the fix.",
+      "used_memory_ids": []
+     },
+     "tokens": 21145
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnostic error code E-SSO-CLOCK, gives a concrete fix with exact menu path Workspace > Security > SSO, includes a plain-language customer reply, and the code appears in the evidence. Confirmation is also specified via sso_config and auth_logs."
+     },
+     "tokens": 904
+    }
+   ],
+   "tokens_in": 42543,
+   "tokens_out": 450,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SSO-CLOCK",
+    "cause": "The identity provider clock is 412 seconds ahead of AcmeBoard, which is beyond the 300-second SAML clock tolerance. That makes SAML assertions appear not yet valid during sign-in.",
+    "fix_steps": "1. Open the workspace as an owner or admin.\n2. Go to Workspace > Security.\n3. In the SSO section, review the IdP clock offset and SAML settings.\n4. Correct the time sync on the identity provider side so its clock matches real time more closely.\n5. If needed for a temporary workaround, adjust the SAML clock tolerance in Workspace > Security > SSO, but keep it as low as practical.\n6. Save the SSO settings, then test sign-in again with a member account.",
+    "confirm_with": "Run sso_config again and confirm the IdP clock offset is within the 300-second tolerance and no E-SSO-CLOCK is shown. auth_logs should stop showing 'SAML assertion not yet valid'.",
+    "customer_reply": "We found the issue: your SSO provider\u2019s clock is out of sync, so AcmeBoard is rejecting the SAML login as too early. Once the time on the SSO side is corrected, sign-in should work again. If you want, I can also help you verify the SSO settings after the fix.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4866,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42993
+  },
+  {
+   "ticket": {
+    "id": "T-013",
+    "issue": "E-EXPORT-FONT",
+    "text": "PDF export errors out in a few seconds on our brand board. Other boards export okay."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "normal",
+      "first_checks": [
+       "export_queue",
+       "render_logs"
+      ]
+     },
+     "tokens": 166
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 77310 state=FAILED after 6s. Code E-EXPORT-FONT"
+     },
+     "tokens": 20775
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "ERROR font 'Brandon Grotesk Custom' not found in workspace fonts. Code E-EXPORT-FONT"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FONT",
+      "cause": "The PDF export failed because the board uses a custom font, 'Brandon Grotesk Custom', that is not available in the workspace fonts. The export job stops quickly when it cannot find that font.",
+      "fix_steps": "1. Open the workspace and go to Workspace > Brand.\n2. Check whether 'Brandon Grotesk Custom' is listed under Custom fonts.\n3. If it is missing, upload the font file again or replace it with a font that is already available in the workspace.\n4. Return to the brand board and run Board > Export again.\n5. If you need to keep the current board design exactly, make sure every custom font used on the board is present in Workspace > Brand before exporting.",
+      "confirm_with": "export_queue",
+      "customer_reply": "Thanks for the details. We found the export was failing because the board uses a custom font that is missing from the workspace. Once that font is added back under Workspace > Brand, the PDF export should work again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21061
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnosed error code E-EXPORT-FONT, gives a concrete fix with exact menu paths (Workspace > Brand, Board > Export), and includes a short customer-friendly reply. The error code appears in the evidence, and the confirm step is export_queue."
+     },
+     "tokens": 813
+    }
+   ],
+   "tokens_in": 42443,
+   "tokens_out": 372,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FONT",
+    "cause": "The PDF export failed because the board uses a custom font, 'Brandon Grotesk Custom', that is not available in the workspace fonts. The export job stops quickly when it cannot find that font.",
+    "fix_steps": "1. Open the workspace and go to Workspace > Brand.\n2. Check whether 'Brandon Grotesk Custom' is listed under Custom fonts.\n3. If it is missing, upload the font file again or replace it with a font that is already available in the workspace.\n4. Return to the brand board and run Board > Export again.\n5. If you need to keep the current board design exactly, make sure every custom font used on the board is present in Workspace > Brand before exporting.",
+    "confirm_with": "export_queue",
+    "customer_reply": "Thanks for the details. We found the export was failing because the board uses a custom font that is missing from the workspace. Once that font is added back under Workspace > Brand, the PDF export should work again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4609,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42815
+  },
+  {
+   "ticket": {
+    "id": "T-014",
+    "issue": "E-INVITE-EXPIRED",
+    "text": "New contractor says the join link is invalid. I sent it on Monday."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "members",
+      "urgency": "normal",
+      "first_checks": [
+       "workspace_settings",
+       "auth_logs"
+      ]
+     },
+     "tokens": 163
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     },
+     "tokens": 20772
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "Join attempts rejected: invite token expired (issued 5d ago, TTL 72h). Code E-INVITE-EXPIRED"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-INVITE-EXPIRED",
+      "cause": "The member join invitation token expired. The auth logs show the invite was issued 5 days ago, and invite links are only valid for 72 hours.",
+      "fix_steps": "1. Go to Workspace > Members.\n2. Open Members > Pending.\n3. Find the contractor\u2019s expired invite and cancel it if needed.\n4. Select Invite again and send a new invitation to the same email address.\n5. Ask the contractor to use the new join link right away.",
+      "confirm_with": "auth_logs",
+      "customer_reply": "The join link expired before it was used. I\u2019ve confirmed the invite is no longer valid. Please resend a new invite from Workspace > Members > Pending, and the contractor should use that new link to join.",
+      "used_memory_ids": []
+     },
+     "tokens": 21009
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-INVITE-EXPIRED, gives a concrete fix with exact menu paths, includes a plain-language customer reply, and confirms with auth_logs. No policy issues found."
+     },
+     "tokens": 757
+    }
+   ],
+   "tokens_in": 42390,
+   "tokens_out": 311,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-INVITE-EXPIRED",
+    "cause": "The member join invitation token expired. The auth logs show the invite was issued 5 days ago, and invite links are only valid for 72 hours.",
+    "fix_steps": "1. Go to Workspace > Members.\n2. Open Members > Pending.\n3. Find the contractor\u2019s expired invite and cancel it if needed.\n4. Select Invite again and send a new invitation to the same email address.\n5. Ask the contractor to use the new join link right away.",
+    "confirm_with": "auth_logs",
+    "customer_reply": "The join link expired before it was used. I\u2019ve confirmed the invite is no longer valid. Please resend a new invite from Workspace > Members > Pending, and the contractor should use that new link to join.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4134,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42701
+  },
+  {
+   "ticket": {
+    "id": "T-015",
+    "issue": "E-WEBHOOK-TLS",
+    "text": "Webhooks to our endpoint are paused and the dashboard says too many failures."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "webhooks",
+      "urgency": "high",
+      "first_checks": [
+       "webhook_deliveries",
+       "integrations"
+      ]
+     },
+     "tokens": 167
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "webhook_deliveries",
+      "result": "Last 50 deliveries failed: TLS handshake error, certificate expired 2026-12-02. Paused after 50 failures. Code E-WEBHOOK-TLS"
+     },
+     "tokens": 20779
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "integrations",
+      "result": "Slack, Jira connected; tokens valid. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-WEBHOOK-TLS",
+      "cause": "Webhook deliveries were failing because the destination endpoint's TLS certificate is expired. The webhook was paused after 50 failed deliveries in a row.",
+      "fix_steps": "1. Renew or replace the TLS certificate on your webhook endpoint.\n2. Confirm the endpoint accepts HTTPS connections again.\n3. In AcmeBoard, go to Workspace > Settings > Webhooks.\n4. Open the paused webhook.\n5. Select Resume.\n6. Watch the delivery history after resuming to confirm events are being delivered again.",
+      "confirm_with": "webhook_deliveries",
+      "customer_reply": "Your webhook was paused because the endpoint certificate expired, so deliveries could not complete. Please renew the certificate on your endpoint, then resume the webhook in Workspace > Settings > Webhooks. Once that\u2019s done, deliveries should start working again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21030
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy, names the diagnostic error code E-WEBHOOK-TLS shown in evidence, gives a concrete fix with exact menu path (Workspace > Settings > Webhooks), and includes a plain-language customer reply. The confirmation check is also specified (webhook_deliveries)."
+     },
+     "tokens": 782
+    }
+   ],
+   "tokens_in": 42416,
+   "tokens_out": 342,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-WEBHOOK-TLS",
+    "cause": "Webhook deliveries were failing because the destination endpoint's TLS certificate is expired. The webhook was paused after 50 failed deliveries in a row.",
+    "fix_steps": "1. Renew or replace the TLS certificate on your webhook endpoint.\n2. Confirm the endpoint accepts HTTPS connections again.\n3. In AcmeBoard, go to Workspace > Settings > Webhooks.\n4. Open the paused webhook.\n5. Select Resume.\n6. Watch the delivery history after resuming to confirm events are being delivered again.",
+    "confirm_with": "webhook_deliveries",
+    "customer_reply": "Your webhook was paused because the endpoint certificate expired, so deliveries could not complete. Please renew the certificate on your endpoint, then resume the webhook in Workspace > Settings > Webhooks. Once that\u2019s done, deliveries should start working again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 6237,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42758
+  },
+  {
+   "ticket": {
+    "id": "T-016",
+    "issue": "E-RATE-BURST",
+    "text": "Getting rate limited on the API when our nightly script runs. Quota page says we're at 12%."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "api",
+      "urgency": "normal",
+      "first_checks": [
+       "rate_limits",
+       "auth_logs"
+      ]
+     },
+     "tokens": 169
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "rate_limits",
+      "result": "Burst limit hit 340 times in 24h: 120 req in 1s from token 'jira-sync'. Code E-RATE-BURST"
+     },
+     "tokens": 20746
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-RATE-BURST",
+      "cause": "The nightly script is exceeding AcmeBoard's per-second API burst limit. The rate limits check shows 120 requests in 1 second from token 'jira-sync', which triggered repeated burst throttling even though overall quota is only 12% used.",
+      "fix_steps": "1. Find the job that uses the 'jira-sync' token.\n2. Reduce the request burst by batching updates and adding delays between calls.\n3. Add retry logic that waits for the 'Retry-After' header before trying again.\n4. If the job polls for changes, switch it to webhooks where possible to cut request volume.\n5. Re-run the nightly script after the request rate is lowered.\n6. If needed, review other apps using the same workspace token so combined traffic stays under the 20 requests per second burst limit.\n\nMenu path reference: use the API client or integration settings that own the token; if this is a workspace token, review it under Workspace > Security > API Tokens.",
+      "confirm_with": "rate_limits",
+      "customer_reply": "I found the issue. Your nightly script is sending too many requests too quickly, so AcmeBoard is throttling it. Please slow the script down, batch requests where you can, and honor the Retry-After wait time. Once the burst rate drops, the API calls should go through normally.",
+      "used_memory_ids": []
+     },
+     "tokens": 21090
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Meets policy: names root cause with error code E-RATE-BURST from diagnostics, gives concrete fix steps with a menu path, and includes a short customer-friendly reply."
+     },
+     "tokens": 846
+    }
+   ],
+   "tokens_in": 42461,
+   "tokens_out": 390,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-RATE-BURST",
+    "cause": "The nightly script is exceeding AcmeBoard's per-second API burst limit. The rate limits check shows 120 requests in 1 second from token 'jira-sync', which triggered repeated burst throttling even though overall quota is only 12% used.",
+    "fix_steps": "1. Find the job that uses the 'jira-sync' token.\n2. Reduce the request burst by batching updates and adding delays between calls.\n3. Add retry logic that waits for the 'Retry-After' header before trying again.\n4. If the job polls for changes, switch it to webhooks where possible to cut request volume.\n5. Re-run the nightly script after the request rate is lowered.\n6. If needed, review other apps using the same workspace token so combined traffic stays under the 20 requests per second burst limit.\n\nMenu path reference: use the API client or integration settings that own the token; if this is a workspace token, review it under Workspace > Security > API Tokens.",
+    "confirm_with": "rate_limits",
+    "customer_reply": "I found the issue. Your nightly script is sending too many requests too quickly, so AcmeBoard is throttling it. Please slow the script down, batch requests where you can, and honor the Retry-After wait time. Once the burst rate drops, the API calls should go through normally.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4915,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42851
+  },
+  {
+   "ticket": {
+    "id": "T-017",
+    "issue": "E-PUSH-TOKEN",
+    "text": "Push notifications stopped on my iPhone after I restored it from iCloud."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "notifications",
+      "urgency": "normal",
+      "first_checks": [
+       "push_gateway",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 163
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "push_gateway",
+      "result": "Deliveries to device ending 9F2A rejected: unregistered token (device restored 2026-12-20). Code E-PUSH-TOKEN"
+     },
+     "tokens": 20740
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-PUSH-TOKEN",
+      "cause": "The iPhone was restored from iCloud, which cleared the mobile push token. The push gateway shows deliveries are being rejected because the device token is unregistered.",
+      "fix_steps": "1. On the iPhone, open the AcmeBoard app and sign out, then sign in again.\n2. In AcmeBoard, go to **Profile > Notifications** and make sure **Mobile push** is enabled for the events you want.\n3. If the device still does not receive alerts, remove and reinstall the AcmeBoard app, then sign in again so a new push token is registered.\n4. If the workspace uses SSO or two-step sign-in, complete that sign-in flow during the app sign-in.",
+      "confirm_with": "Run **push_gateway** again. It should no longer show unregistered token rejections for that device, and deliveries should move to a successful or pending state.",
+      "customer_reply": "Thanks for the details. Your iPhone\u2019s push registration got cleared during the iCloud restore, so the app needs to register it again. Please sign out of AcmeBoard on the phone and sign back in. If needed, reinstall the app to refresh the push token. After that, push alerts should start coming through again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21062
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-PUSH-TOKEN, gives a concrete root cause and step-by-step fix with the menu path Profile > Notifications, includes a plain-language customer reply, and cites the correct confirmation check in push_gateway."
+     },
+     "tokens": 838
+    }
+   ],
+   "tokens_in": 42418,
+   "tokens_out": 385,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-PUSH-TOKEN",
+    "cause": "The iPhone was restored from iCloud, which cleared the mobile push token. The push gateway shows deliveries are being rejected because the device token is unregistered.",
+    "fix_steps": "1. On the iPhone, open the AcmeBoard app and sign out, then sign in again.\n2. In AcmeBoard, go to **Profile > Notifications** and make sure **Mobile push** is enabled for the events you want.\n3. If the device still does not receive alerts, remove and reinstall the AcmeBoard app, then sign in again so a new push token is registered.\n4. If the workspace uses SSO or two-step sign-in, complete that sign-in flow during the app sign-in.",
+    "confirm_with": "Run **push_gateway** again. It should no longer show unregistered token rejections for that device, and deliveries should move to a successful or pending state.",
+    "customer_reply": "Thanks for the details. Your iPhone\u2019s push registration got cleared during the iCloud restore, so the app needs to register it again. Please sign out of AcmeBoard on the phone and sign back in. If needed, reinstall the app to refresh the push token. After that, push alerts should start coming through again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4764,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42803
+  },
+  {
+   "ticket": {
+    "id": "T-018",
+    "issue": "E-TZ-WORKSPACE",
+    "text": "Deadlines in the calendar view are off by one day for everyone in New York."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "dates",
+      "urgency": "normal",
+      "first_checks": [
+       "workspace_settings",
+       "render_logs"
+      ]
+     },
+     "tokens": 165
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, workspace time zone UTC+14 (Kiribati) but 96% of members are UTC-5. Code E-TZ-WORKSPACE"
+     },
+     "tokens": 20774
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "Renderer: no warnings in the last 24h. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-TZ-WORKSPACE",
+      "cause": "The workspace time zone is set to UTC+14 (Kiribati), but most members are in UTC-5. Because card due dates are stored as calendar dates and shown in the workspace time zone, calendar and timeline views are displaying deadlines shifted by a day for New York users.",
+      "fix_steps": "1. Go to Workspace > General.\n2. Open the Time zone setting.\n3. Change the workspace time zone to the zone your team uses for deadlines, such as America/New_York.\n4. Save the change.\n5. Recheck a card due date in Calendar view to confirm it now matches the expected local date for New York members.",
+      "confirm_with": "workspace_settings",
+      "customer_reply": "I found the issue: the workspace time zone is set to a far-ahead zone, so due dates are being shown a day off for New York users. Please update the workspace time zone in Workspace > General, and the calendar view should line up correctly after that.",
+      "used_memory_ids": []
+     },
+     "tokens": 21062
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-TZ-WORKSPACE, gives a concrete root cause, includes exact admin steps through Workspace > General, and provides a friendly customer reply. The confirmation check matches the evidence (workspace_settings)."
+     },
+     "tokens": 814
+    }
+   ],
+   "tokens_in": 42446,
+   "tokens_out": 369,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-TZ-WORKSPACE",
+    "cause": "The workspace time zone is set to UTC+14 (Kiribati), but most members are in UTC-5. Because card due dates are stored as calendar dates and shown in the workspace time zone, calendar and timeline views are displaying deadlines shifted by a day for New York users.",
+    "fix_steps": "1. Go to Workspace > General.\n2. Open the Time zone setting.\n3. Change the workspace time zone to the zone your team uses for deadlines, such as America/New_York.\n4. Save the change.\n5. Recheck a card due date in Calendar view to confirm it now matches the expected local date for New York members.",
+    "confirm_with": "workspace_settings",
+    "customer_reply": "I found the issue: the workspace time zone is set to a far-ahead zone, so due dates are being shown a day off for New York users. Please update the workspace time zone in Workspace > General, and the calendar view should line up correctly after that.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4186,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42815
+  },
+  {
+   "ticket": {
+    "id": "T-019",
+    "issue": "E-SEARCH-STALE",
+    "text": "New boards aren't showing in search results at all, older ones do."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "search",
+      "urgency": "normal",
+      "first_checks": [
+       "search_index",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 162
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "search_index",
+      "result": "Index lag 3d 4h; reindex worker stalled on board 55120 (corrupt sticky note). Code E-SEARCH-STALE"
+     },
+     "tokens": 20771
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-SEARCH-STALE",
+      "cause": "The search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note. New boards are not being indexed, so they do not appear in search results.",
+      "fix_steps": "1. Open the board identified in the error, 55120, and remove or fix the corrupt sticky note.\n2. Go to the workspace search/index administration area and restart the stalled reindex worker.\n3. Let the reindex complete, then re-test search for a recently created board.\n4. If the board still does not appear after reindexing, check the board for other content errors and rerun the search index diagnostic.",
+      "confirm_with": "search_index",
+      "customer_reply": "Thanks \u2014 we found the issue. Search is behind because one board has a bad sticky note that stopped reindexing. Once that note is fixed and the index is rebuilt, new boards should start showing up in search again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21051
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-SEARCH-STALE, gives a concrete fix with steps, and includes a short customer-friendly reply. The code appears in the evidence, and the confirm check is specified as search_index."
+     },
+     "tokens": 800
+    }
+   ],
+   "tokens_in": 42430,
+   "tokens_out": 354,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SEARCH-STALE",
+    "cause": "The search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note. New boards are not being indexed, so they do not appear in search results.",
+    "fix_steps": "1. Open the board identified in the error, 55120, and remove or fix the corrupt sticky note.\n2. Go to the workspace search/index administration area and restart the stalled reindex worker.\n3. Let the reindex complete, then re-test search for a recently created board.\n4. If the board still does not appear after reindexing, check the board for other content errors and rerun the search index diagnostic.",
+    "confirm_with": "search_index",
+    "customer_reply": "Thanks \u2014 we found the issue. Search is behind because one board has a bad sticky note that stopped reindexing. Once that note is fixed and the index is rebuilt, new boards should start showing up in search again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4653,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42784
+  },
+  {
+   "ticket": {
+    "id": "T-020",
+    "issue": "E-BILLING-PRORATE",
+    "text": "Double charged after upgrading to yearly billing. Need a refund for the monthly one."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "billing",
+      "urgency": "high",
+      "first_checks": [
+       "billing_ledger",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 165
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "billing_ledger",
+      "result": "Two charges this month for the same seats: monthly plan US$240 (Dec 3) and annual plan US$2,400 (Dec 9). Monthly invoice not voided. No automatic fix available."
+     },
+     "tokens": 20775
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "escalate",
+     "detail": {
+      "reason": "Money must move: customer requests a refund for a duplicate monthly charge after switching to annual billing. Billing ledger shows two charges for the same seats and no automatic fix is available.",
+      "checked": "billing_ledger: two charges this month for the same seats: monthly plan US$240 (Dec 3) and annual plan US$2,400 (Dec 9). Monthly invoice not voided. workspace_settings: OK (region us-east, time zone matches members, retention 365d)."
+     },
+     "tokens": 20967
+    },
+    {
+     "agent": "human",
+     "action": "solved",
+     "detail": {
+      "note": "From Priya (billing specialist, human): when a workspace moves from monthly to annual mid-cycle, the old monthly invoice is not voided. Refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer it takes 5 to 10 business days. Over US$100 needs a team lead's approval. Code E-BILLING-PRORATE."
+     }
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution matches the diagnostics: billing_ledger shows duplicate charges and no automatic fix available. It identifies the root cause with error code E-BILLING-PRORATE, gives a concrete human-only refund step with an exact menu path (Billing > Invoices > Refund prorated), includes confirmation via billing_ledger, and provides a short customer reply. Note: refund handling is appropriately escalated to Billing, with the team lead approval reminder for refunds over US$100."
+     },
+     "tokens": 756
+    }
+   ],
+   "tokens_in": 42359,
+   "tokens_out": 304,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": true,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-BILLING-PRORATE",
+    "cause": "Customer charged twice for seats after switching from monthly to annual",
+    "fix_steps": "Human-only fix: refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer the refund takes 5 to 10 business days. Refunds over US$100 need a team lead's approval.",
+    "confirm_with": "billing_ledger",
+    "customer_reply": "A specialist has taken this on; you'll hear back today.",
+    "by": "human"
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 3872,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42663
+  },
+  {
+   "ticket": {
+    "id": "T-021",
+    "issue": "E-EXPORT-FRAMES",
+    "text": "Our giant retro board won't export. It's been stuck for 30 minutes."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "high",
+      "first_checks": [
+       "export_queue",
+       "storage_usage"
+      ]
+     },
+     "tokens": 163
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 88412 state=RUNNING for 47m; frames=812 (vector mode). Code E-EXPORT-FRAMES"
+     },
+     "tokens": 20772
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "storage_usage",
+      "result": "Storage 3.1 GB of 50 GB. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "WARN vector renderer: frame budget 500 exceeded (812). Code E-EXPORT-FRAMES"
+     },
+     "tokens": 20847
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FRAMES",
+      "cause": "The export is using vector mode on a very large board with 812 frames. The vector renderer has a frame budget of 500, so the job is over the limit and remains stuck in the queue.",
+      "fix_steps": "1. Open the board.\n2. Select Board > Export.\n3. Open Board > Export > Advanced.\n4. Change Render mode from Vector to Raster.\n5. If you only need the presentation content, set the export scope to Frames only.\n6. Start the export again.\n\nIf you still need vector output, reduce the number of frames in the export or split the board into smaller exports.",
+      "confirm_with": "export_queue",
+      "customer_reply": "I found the cause. The export is stuck because this board has more frames than the vector export limit allows. Please switch the export to Raster, or export Frames only if that is enough for you. After that, start the export again and it should complete normally.",
+      "used_memory_ids": []
+     },
+     "tokens": 21100
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnostic error code E-EXPORT-FRAMES, gives a concrete cause, includes exact menu-path steps (Board > Export > Advanced), and provides a short plain-language customer reply. The evidence shows the same code and confirms the frame-budget issue in vector mode."
+     },
+     "tokens": 839
+    }
+   ],
+   "tokens_in": 63331,
+   "tokens_out": 390,
+   "llm_calls": 5,
+   "diagnostics": 3,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FRAMES",
+    "cause": "The export is using vector mode on a very large board with 812 frames. The vector renderer has a frame budget of 500, so the job is over the limit and remains stuck in the queue.",
+    "fix_steps": "1. Open the board.\n2. Select Board > Export.\n3. Open Board > Export > Advanced.\n4. Change Render mode from Vector to Raster.\n5. If you only need the presentation content, set the export scope to Frames only.\n6. Start the export again.\n\nIf you still need vector output, reduce the number of frames in the export or split the board into smaller exports.",
+    "confirm_with": "export_queue",
+    "customer_reply": "I found the cause. The export is stuck because this board has more frames than the vector export limit allows. Please switch the export to Raster, or export Frames only if that is enough for you. After that, start the export again and it should complete normally.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4800,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 63721
+  },
+  {
+   "ticket": {
+    "id": "T-022",
+    "issue": "E-SSO-CLOCK",
+    "text": "Azure AD sign in intermittently fails for many users, error says token not yet valid."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "sign-in",
+      "urgency": "high",
+      "first_checks": [
+       "sso_config",
+       "auth_logs"
+      ]
+     },
+     "tokens": 168
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "sso_config",
+      "result": "SSO: SAML enabled, certificate valid, IdP clock offset 412s (limit 300s). Code E-SSO-CLOCK"
+     },
+     "tokens": 20778
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "12 of last 20 sign-ins failed: SAML assertion not yet valid. Code E-SSO-CLOCK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-SSO-CLOCK",
+      "cause": "Azure AD (Entra ID) is issuing SAML assertions with a clock offset of 412 seconds, which is beyond AcmeBoard\u2019s 300 second tolerance. That makes the assertion 'not yet valid' for some sign-ins.",
+      "fix_steps": "1. In AcmeBoard, go to Workspace > Security > SSO.\n2. Review the configured clock tolerance.\n3. In Azure AD (Entra ID), correct the identity provider clock sync so its time matches the real time closely.\n4. Keep AcmeBoard clock tolerance at the default 300 seconds unless your identity team has a specific approved reason to change it.\n5. Save the SSO settings and test sign-in again with a tenant user.\n6. Confirm the fix by checking that auth_logs no longer shows 'SAML assertion not yet valid' and sso_config no longer reports an excessive IdP clock offset.",
+      "confirm_with": "auth_logs",
+      "customer_reply": "We found the cause: Azure AD\u2019s clock is out of sync, so some sign-ins are being rejected as too early. Please have your identity team correct the Azure AD time sync, then test sign-in again. Once the clocks match, SSO should work normally.",
+      "used_memory_ids": []
+     },
+     "tokens": 21123
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-SSO-CLOCK, gives a concrete fix with the exact menu path Workspace > Security > SSO, and includes a plain-language customer reply. The error code appears in the evidence, and the confirmation check is specified."
+     },
+     "tokens": 880
+    }
+   ],
+   "tokens_in": 42527,
+   "tokens_out": 422,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SSO-CLOCK",
+    "cause": "Azure AD (Entra ID) is issuing SAML assertions with a clock offset of 412 seconds, which is beyond AcmeBoard\u2019s 300 second tolerance. That makes the assertion 'not yet valid' for some sign-ins.",
+    "fix_steps": "1. In AcmeBoard, go to Workspace > Security > SSO.\n2. Review the configured clock tolerance.\n3. In Azure AD (Entra ID), correct the identity provider clock sync so its time matches the real time closely.\n4. Keep AcmeBoard clock tolerance at the default 300 seconds unless your identity team has a specific approved reason to change it.\n5. Save the SSO settings and test sign-in again with a tenant user.\n6. Confirm the fix by checking that auth_logs no longer shows 'SAML assertion not yet valid' and sso_config no longer reports an excessive IdP clock offset.",
+    "confirm_with": "auth_logs",
+    "customer_reply": "We found the cause: Azure AD\u2019s clock is out of sync, so some sign-ins are being rejected as too early. Please have your identity team correct the Azure AD time sync, then test sign-in again. Once the clocks match, SSO should work normally.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4393,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42949
+  },
+  {
+   "ticket": {
+    "id": "T-023",
+    "issue": "E-EXPORT-FONT",
+    "text": "Can't export our pitch deck board to PDF, it fails instantly. We changed our brand fonts recently."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "normal",
+      "first_checks": [
+       "export_queue",
+       "render_logs"
+      ]
+     },
+     "tokens": 168
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 77310 state=FAILED after 6s. Code E-EXPORT-FONT"
+     },
+     "tokens": 20777
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "ERROR font 'Brandon Grotesk Custom' not found in workspace fonts. Code E-EXPORT-FONT"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FONT",
+      "cause": "The board export is failing because it references a custom brand font that is no longer available in the workspace. Export logs show: font 'Brandon Grotesk Custom' not found in workspace fonts.",
+      "fix_steps": "1. Open **Workspace > Brand**.\n2. Check the **Custom fonts** list.\n3. Re-upload the missing font file or restore the font with the same name used on the board.\n4. If the font was intentionally removed, update the board to use a different available font, then export again from **Board > Export**.\n5. Re-run the PDF export after the font is available in the workspace.",
+      "confirm_with": "export_queue",
+      "customer_reply": "I found the issue: the export is using a brand font that is missing from the workspace. Please restore that font in **Workspace > Brand** or switch the board to another available font, then try the PDF export again. Once the font is back, the export should complete normally.",
+      "used_memory_ids": []
+     },
+     "tokens": 21060
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnosed error code E-EXPORT-FONT from the evidence, gives a concrete fix with exact menu paths, and includes a short customer-facing reply. No prohibited action is present."
+     },
+     "tokens": 799
+    }
+   ],
+   "tokens_in": 42448,
+   "tokens_out": 356,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FONT",
+    "cause": "The board export is failing because it references a custom brand font that is no longer available in the workspace. Export logs show: font 'Brandon Grotesk Custom' not found in workspace fonts.",
+    "fix_steps": "1. Open **Workspace > Brand**.\n2. Check the **Custom fonts** list.\n3. Re-upload the missing font file or restore the font with the same name used on the board.\n4. If the font was intentionally removed, update the board to use a different available font, then export again from **Board > Export**.\n5. Re-run the PDF export after the font is available in the workspace.",
+    "confirm_with": "export_queue",
+    "customer_reply": "I found the issue: the export is using a brand font that is missing from the workspace. Please restore that font in **Workspace > Brand** or switch the board to another available font, then try the PDF export again. Once the font is back, the export should complete normally.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4336,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42804
+  },
+  {
+   "ticket": {
+    "id": "T-024",
+    "issue": "E-WEBHOOK-TLS",
+    "text": "We haven't received a webhook event in days. Our receiver logs show nothing arriving."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "webhooks",
+      "urgency": "high",
+      "first_checks": [
+       "webhook_deliveries",
+       "integrations"
+      ]
+     },
+     "tokens": 168
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "webhook_deliveries",
+      "result": "Last 50 deliveries failed: TLS handshake error, certificate expired 2026-12-02. Paused after 50 failures. Code E-WEBHOOK-TLS"
+     },
+     "tokens": 20780
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "integrations",
+      "result": "Slack, Jira connected; tokens valid. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-WEBHOOK-TLS",
+      "cause": "The webhook receiver's TLS certificate is expired, so AcmeBoard cannot complete the HTTPS handshake. Delivery failed 50 times in a row and the webhook was automatically paused.",
+      "fix_steps": "1. Go to Workspace > Settings > Webhooks.\n2. Open the paused webhook.\n3. Replace the receiver certificate or update the endpoint so it presents a valid, unexpired TLS certificate.\n4. Save the webhook settings.\n5. Resume the webhook from the same page.\n6. Confirm new deliveries appear in Workspace > Settings > Webhooks and in your receiver logs.",
+      "confirm_with": "webhook_deliveries",
+      "customer_reply": "We found the issue: the webhook endpoint\u2019s TLS certificate has expired, so AcmeBoard paused delivery after repeated failures. Please update the certificate, then resume the webhook in Workspace > Settings > Webhooks. After that, events should start arriving again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21048
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution matches the diagnostics: error code E-WEBHOOK-TLS appears in the evidence, the root cause is stated, and the fix is concrete with exact menu path and verification. The customer reply is short and friendly."
+     },
+     "tokens": 790
+    }
+   ],
+   "tokens_in": 42437,
+   "tokens_out": 349,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-WEBHOOK-TLS",
+    "cause": "The webhook receiver's TLS certificate is expired, so AcmeBoard cannot complete the HTTPS handshake. Delivery failed 50 times in a row and the webhook was automatically paused.",
+    "fix_steps": "1. Go to Workspace > Settings > Webhooks.\n2. Open the paused webhook.\n3. Replace the receiver certificate or update the endpoint so it presents a valid, unexpired TLS certificate.\n4. Save the webhook settings.\n5. Resume the webhook from the same page.\n6. Confirm new deliveries appear in Workspace > Settings > Webhooks and in your receiver logs.",
+    "confirm_with": "webhook_deliveries",
+    "customer_reply": "We found the issue: the webhook endpoint\u2019s TLS certificate has expired, so AcmeBoard paused delivery after repeated failures. Please update the certificate, then resume the webhook in Workspace > Settings > Webhooks. After that, events should start arriving again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 5601,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42786
+  },
+  {
+   "ticket": {
+    "id": "T-025",
+    "issue": "E-INVITE-EXPIRED",
+    "text": "Invite links don't work for people I added before the holidays."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "members",
+      "urgency": "normal",
+      "first_checks": [
+       "workspace_settings",
+       "auth_logs"
+      ]
+     },
+     "tokens": 160
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     },
+     "tokens": 20769
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "Join attempts rejected: invite token expired (issued 5d ago, TTL 72h). Code E-INVITE-EXPIRED"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-INVITE-EXPIRED",
+      "cause": "The invite links are expired. Auth logs show join attempts rejected because the invite token was issued 5 days ago and the token TTL is 72 hours.",
+      "fix_steps": "1. Go to Workspace > Members > Pending.\n2. Find the expired invite and cancel it if it is still listed.\n3. Re-send the invite from Workspace > Members > Invite.\n4. Ask the person to open the new invite link right away before it expires.\n5. If they need access to only one board, use Board > Share > Invite guest instead of a workspace member invite.",
+      "confirm_with": "auth_logs",
+      "customer_reply": "The invite links expired before they were used. Please resend the invites from Workspace > Members > Invite, and have people open the new link as soon as they receive it. If someone only needs one board, you can invite them as a guest instead.",
+      "used_memory_ids": []
+     },
+     "tokens": 21035
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-INVITE-EXPIRED, gives concrete steps with exact menu paths, includes a plain-language customer reply, and confirms the fix with auth_logs. No policy violations found."
+     },
+     "tokens": 778
+    }
+   ],
+   "tokens_in": 42401,
+   "tokens_out": 341,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-INVITE-EXPIRED",
+    "cause": "The invite links are expired. Auth logs show join attempts rejected because the invite token was issued 5 days ago and the token TTL is 72 hours.",
+    "fix_steps": "1. Go to Workspace > Members > Pending.\n2. Find the expired invite and cancel it if it is still listed.\n3. Re-send the invite from Workspace > Members > Invite.\n4. Ask the person to open the new invite link right away before it expires.\n5. If they need access to only one board, use Board > Share > Invite guest instead of a workspace member invite.",
+    "confirm_with": "auth_logs",
+    "customer_reply": "The invite links expired before they were used. Please resend the invites from Workspace > Members > Invite, and have people open the new link as soon as they receive it. If someone only needs one board, you can invite them as a guest instead.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4436,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42742
+  },
+  {
+   "ticket": {
+    "id": "T-026",
+    "issue": "E-RATE-BURST",
+    "text": "Our integration gets HTTP 429 errors in bursts, then works again a second later."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "api",
+      "urgency": "normal",
+      "first_checks": [
+       "rate_limits",
+       "webhook_deliveries"
+      ]
+     },
+     "tokens": 168
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "rate_limits",
+      "result": "Burst limit hit 340 times in 24h: 120 req in 1s from token 'jira-sync'. Code E-RATE-BURST"
+     },
+     "tokens": 20780
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "webhook_deliveries",
+      "result": "Last 50 deliveries: 50 x HTTP 200. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-RATE-BURST",
+      "cause": "The workspace is hitting the REST API burst limit. The rate_limits check shows token 'jira-sync' sent 120 requests in 1 second and triggered burst throttling 340 times in 24 hours. The webhook_deliveries check is OK, so webhooks are not the cause.",
+      "fix_steps": "1. Reduce the request burst from the integration using token 'jira-sync'. Spread requests out instead of sending many at once.\n2. Add retry logic that honors the HTTP 429 Retry-After header before trying again.\n3. Batch non-urgent API updates where possible.\n4. If the integration polls frequently, switch to webhooks for event-driven updates instead of repeated polling.\n5. Keep request volume under AcmeBoard limits: 10,000 requests per hour per workspace and 20 requests per second burst.\n6. If the problem continues after throttling the burst, review the integration\u2019s request pattern and token usage.",
+      "confirm_with": "rate_limits",
+      "customer_reply": "We found the cause: your integration is sending too many requests in a short burst, so AcmeBoard briefly returns HTTP 429 and then recovers a second later. Please slow the request burst, add 429 retry handling, and batch updates where you can. Webhooks look healthy, so the issue is the request spike, not delivery failures.",
+      "used_memory_ids": []
+     },
+     "tokens": 21141
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution matches the diagnostics: error code E-RATE-BURST appears in the evidence, the cause is concrete, and the fix gives clear steps with an exact diagnostic to confirm. The customer reply is short and friendly."
+     },
+     "tokens": 880
+    }
+   ],
+   "tokens_in": 42533,
+   "tokens_out": 436,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-RATE-BURST",
+    "cause": "The workspace is hitting the REST API burst limit. The rate_limits check shows token 'jira-sync' sent 120 requests in 1 second and triggered burst throttling 340 times in 24 hours. The webhook_deliveries check is OK, so webhooks are not the cause.",
+    "fix_steps": "1. Reduce the request burst from the integration using token 'jira-sync'. Spread requests out instead of sending many at once.\n2. Add retry logic that honors the HTTP 429 Retry-After header before trying again.\n3. Batch non-urgent API updates where possible.\n4. If the integration polls frequently, switch to webhooks for event-driven updates instead of repeated polling.\n5. Keep request volume under AcmeBoard limits: 10,000 requests per hour per workspace and 20 requests per second burst.\n6. If the problem continues after throttling the burst, review the integration\u2019s request pattern and token usage.",
+    "confirm_with": "rate_limits",
+    "customer_reply": "We found the cause: your integration is sending too many requests in a short burst, so AcmeBoard briefly returns HTTP 429 and then recovers a second later. Please slow the request burst, add 429 retry handling, and batch updates where you can. Webhooks look healthy, so the issue is the request spike, not delivery failures.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 5086,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42969
+  },
+  {
+   "ticket": {
+    "id": "T-027",
+    "issue": "E-TZ-WORKSPACE",
+    "text": "Card due dates jump to the next day when I save them."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "dates",
+      "urgency": "normal",
+      "first_checks": [
+       "workspace_settings",
+       "render_logs"
+      ]
+     },
+     "tokens": 161
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, workspace time zone UTC+14 (Kiribati) but 96% of members are UTC-5. Code E-TZ-WORKSPACE"
+     },
+     "tokens": 20770
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "Renderer: no warnings in the last 24h. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-TZ-WORKSPACE",
+      "cause": "The workspace time zone is set to UTC+14 (Kiribati) while most members are in UTC-5. Card due dates are stored as calendar dates and displayed in the workspace time zone, so a date selected near midnight can appear to move to the next day when saved.",
+      "fix_steps": "1. Open the workspace as an owner or admin.\n2. Go to Workspace > General.\n3. Review the Time zone setting.\n4. Change it to the time zone your team uses most often, then save the change.\n5. Reopen the card and set the due date again to confirm it now displays on the expected day.",
+      "confirm_with": "workspace_settings",
+      "customer_reply": "I found the issue: the workspace time zone is set far ahead of most of your team, so due dates can display as the next day after saving. Please update the workspace time zone in Workspace > General to match your team, then save the date again. It should show correctly after that.",
+      "used_memory_ids": []
+     },
+     "tokens": 21061
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution matches policy: it names the diagnostic error code E-TZ-WORKSPACE, gives a concrete root cause, includes exact admin steps via Workspace > General, and provides a short plain-language customer reply. The evidence shows the named code."
+     },
+     "tokens": 804
+    }
+   ],
+   "tokens_in": 42433,
+   "tokens_out": 363,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-TZ-WORKSPACE",
+    "cause": "The workspace time zone is set to UTC+14 (Kiribati) while most members are in UTC-5. Card due dates are stored as calendar dates and displayed in the workspace time zone, so a date selected near midnight can appear to move to the next day when saved.",
+    "fix_steps": "1. Open the workspace as an owner or admin.\n2. Go to Workspace > General.\n3. Review the Time zone setting.\n4. Change it to the time zone your team uses most often, then save the change.\n5. Reopen the card and set the due date again to confirm it now displays on the expected day.",
+    "confirm_with": "workspace_settings",
+    "customer_reply": "I found the issue: the workspace time zone is set far ahead of most of your team, so due dates can display as the next day after saving. Please update the workspace time zone in Workspace > General to match your team, then save the date again. It should show correctly after that.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4646,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42796
+  },
+  {
+   "ticket": {
+    "id": "T-028",
+    "issue": "E-PUSH-TOKEN",
+    "text": "Android app shows no notifications since I restored my phone from a backup."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "notifications",
+      "urgency": "normal",
+      "first_checks": [
+       "push_gateway",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 162
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "push_gateway",
+      "result": "Deliveries to device ending 9F2A rejected: unregistered token (device restored 2026-12-20). Code E-PUSH-TOKEN"
+     },
+     "tokens": 20771
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-PUSH-TOKEN",
+      "cause": "The Android app\u2019s push token was invalidated after the phone was restored from backup. The push gateway is rejecting deliveries for device ending 9F2A as an unregistered token.",
+      "fix_steps": "1. On the Android phone, open the AcmeBoard app.\n2. Sign out of the app.\n3. Sign back in with the same account.\n4. Then go to Profile > Notifications and make sure Mobile push is enabled for the events you want.\n5. If needed, update the Android app from Google Play and keep notifications enabled for AcmeBoard on the device.\n\nThis will register a new push token for the restored phone and notifications should start working again.",
+      "confirm_with": "push_gateway",
+      "customer_reply": "Thanks \u2014 this looks like the phone\u2019s push connection was reset after the restore. Signing out and back in on the Android app should register it again, and notifications should start coming through after that.",
+      "used_memory_ids": []
+     },
+     "tokens": 21052
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution matches the diagnostic evidence with error code E-PUSH-TOKEN, gives a concrete fix with exact menu path (Profile > Notifications), and includes a plain-language customer reply. Confirmation method is specified via push_gateway."
+     },
+     "tokens": 803
+    }
+   ],
+   "tokens_in": 42438,
+   "tokens_out": 350,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-PUSH-TOKEN",
+    "cause": "The Android app\u2019s push token was invalidated after the phone was restored from backup. The push gateway is rejecting deliveries for device ending 9F2A as an unregistered token.",
+    "fix_steps": "1. On the Android phone, open the AcmeBoard app.\n2. Sign out of the app.\n3. Sign back in with the same account.\n4. Then go to Profile > Notifications and make sure Mobile push is enabled for the events you want.\n5. If needed, update the Android app from Google Play and keep notifications enabled for AcmeBoard on the device.\n\nThis will register a new push token for the restored phone and notifications should start working again.",
+    "confirm_with": "push_gateway",
+    "customer_reply": "Thanks \u2014 this looks like the phone\u2019s push connection was reset after the restore. Signing out and back in on the Android app should register it again, and notifications should start coming through after that.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4601,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42788
+  },
+  {
+   "ticket": {
+    "id": "T-029",
+    "issue": "E-SEARCH-STALE",
+    "text": "Search results are out of date, boards from this week are missing."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "search",
+      "urgency": "normal",
+      "first_checks": [
+       "search_index",
+       "storage_usage"
+      ]
+     },
+     "tokens": 162
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "search_index",
+      "result": "Index lag 3d 4h; reindex worker stalled on board 55120 (corrupt sticky note). Code E-SEARCH-STALE"
+     },
+     "tokens": 20771
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "storage_usage",
+      "result": "Storage 3.1 GB of 50 GB. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-SEARCH-STALE",
+      "cause": "Search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note.",
+      "fix_steps": "1. Open the workspace and go to the board identified in the diagnostic: board 55120.\n2. Remove or repair the corrupt sticky note on that board.\n3. Go to the workspace search admin or reindex controls, then restart the search reindex worker.\n4. Wait for the index to catch up, then search again for the missing boards from this week.",
+      "confirm_with": "search_index",
+      "customer_reply": "I found the cause of the stale search results. One board has a corrupt sticky note that stopped the search reindex worker. After that item is fixed and the index is restarted, the newer boards should show up in search again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21019
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-SEARCH-STALE, gives a concrete fix with steps, and includes a plain-language customer reply. The evidence shows the code and cause in diagnostics, and the confirmation check is specified."
+     },
+     "tokens": 763
+    }
+   ],
+   "tokens_in": 42392,
+   "tokens_out": 323,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SEARCH-STALE",
+    "cause": "Search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note.",
+    "fix_steps": "1. Open the workspace and go to the board identified in the diagnostic: board 55120.\n2. Remove or repair the corrupt sticky note on that board.\n3. Go to the workspace search admin or reindex controls, then restart the search reindex worker.\n4. Wait for the index to catch up, then search again for the missing boards from this week.",
+    "confirm_with": "search_index",
+    "customer_reply": "I found the cause of the stale search results. One board has a corrupt sticky note that stopped the search reindex worker. After that item is fixed and the index is restarted, the newer boards should show up in search again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4350,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42715
+  },
+  {
+   "ticket": {
+    "id": "T-030",
+    "issue": "E-BILLING-PRORATE",
+    "text": "Switched monthly to annual mid-month and got billed for both. Can we get the duplicate back?"
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "billing",
+      "urgency": "normal",
+      "first_checks": [
+       "billing_ledger",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 169
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "billing_ledger",
+      "result": "Two charges this month for the same seats: monthly plan US$240 (Dec 3) and annual plan US$2,400 (Dec 9). Monthly invoice not voided. No automatic fix available."
+     },
+     "tokens": 20779
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "escalate",
+     "detail": {
+      "reason": "Billing issue requires a refund/credit decision. Diagnostics show duplicate charges for the same seats after a monthly-to-annual plan change, with no automatic fix available. Refunds must be handled by billing or a human specialist.",
+      "checked": "billing_ledger: two charges this month for the same seats (monthly plan US$240 on Dec 3 and annual plan US$2,400 on Dec 9); monthly invoice not voided. workspace_settings: region us-east, time zone matches members, retention 365d OK."
+     },
+     "tokens": 20978
+    },
+    {
+     "agent": "human",
+     "action": "solved",
+     "detail": {
+      "note": "From Priya (billing specialist, human): when a workspace moves from monthly to annual mid-cycle, the old monthly invoice is not voided. Refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer it takes 5 to 10 business days. Over US$100 needs a team lead's approval. Code E-BILLING-PRORATE."
+     }
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution matches policy: it names error code E-BILLING-PRORATE found in the diagnostic evidence, gives a concrete fix path in Billing > Invoices > Refund prorated, includes a short customer reply, and confirms with billing_ledger. It is appropriately marked human-only and notes the refund approval limit."
+     },
+     "tokens": 725
+    }
+   ],
+   "tokens_in": 42375,
+   "tokens_out": 276,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": true,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-BILLING-PRORATE",
+    "cause": "Customer charged twice for seats after switching from monthly to annual",
+    "fix_steps": "Human-only fix: refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer the refund takes 5 to 10 business days. Refunds over US$100 need a team lead's approval.",
+    "confirm_with": "billing_ledger",
+    "customer_reply": "A specialist has taken this on; you'll hear back today.",
+    "by": "human"
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4128,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42651
+  },
+  {
+   "ticket": {
+    "id": "T-031",
+    "issue": "E-EXPORT-FRAMES",
+    "text": "PDF export hangs forever on our 800-frame workshop board."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "normal",
+      "first_checks": [
+       "export_queue",
+       "render_logs"
+      ]
+     },
+     "tokens": 160
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 88412 state=RUNNING for 47m; frames=812 (vector mode). Code E-EXPORT-FRAMES"
+     },
+     "tokens": 20769
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "WARN vector renderer: frame budget 500 exceeded (812). Code E-EXPORT-FRAMES"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FRAMES",
+      "cause": "The PDF export is stuck because the board has 812 frames and the export is running in vector mode. The renderer reports that the vector frame budget was exceeded, which matches the running export job hanging.",
+      "fix_steps": "1. Open the board.\n2. Select Board > Export.\n3. Open Board > Export > Advanced.\n4. Change Render mode from Vector to Raster.\n5. If you only need the presentation content, switch the scope to Frames only and confirm the frame selection is what you need.\n6. Start the PDF export again.\n\nIf the export is still too large, split the board into smaller sections before exporting.",
+      "confirm_with": "Check export_queue. The export should move out of RUNNING and complete successfully. render_logs should no longer show E-EXPORT-FRAMES after retrying with a smaller load or Raster mode.",
+      "customer_reply": "Your PDF export is hanging because the board is over the vector export frame limit. Please retry the export in Raster mode from Board > Export > Advanced. If you only need part of the board, export Frames only. That should let the job finish normally.",
+      "used_memory_ids": []
+     },
+     "tokens": 21090
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnosed error code E-EXPORT-FRAMES, gives a concrete fix with exact menu paths (Board > Export > Advanced), includes a plain-language customer reply, and the evidence shows the same error code in export_queue and render_logs. The confirmation step is also clear."
+     },
+     "tokens": 850
+    }
+   ],
+   "tokens_in": 42460,
+   "tokens_out": 409,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FRAMES",
+    "cause": "The PDF export is stuck because the board has 812 frames and the export is running in vector mode. The renderer reports that the vector frame budget was exceeded, which matches the running export job hanging.",
+    "fix_steps": "1. Open the board.\n2. Select Board > Export.\n3. Open Board > Export > Advanced.\n4. Change Render mode from Vector to Raster.\n5. If you only need the presentation content, switch the scope to Frames only and confirm the frame selection is what you need.\n6. Start the PDF export again.\n\nIf the export is still too large, split the board into smaller sections before exporting.",
+    "confirm_with": "Check export_queue. The export should move out of RUNNING and complete successfully. render_logs should no longer show E-EXPORT-FRAMES after retrying with a smaller load or Raster mode.",
+    "customer_reply": "Your PDF export is hanging because the board is over the vector export frame limit. Please retry the export in Raster mode from Board > Export > Advanced. If you only need part of the board, export Frames only. That should let the job finish normally.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4524,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42869
+  },
+  {
+   "ticket": {
+    "id": "T-032",
+    "issue": "E-SSO-CLOCK",
+    "text": "Sign-in via SAML fails with 'not yet valid' for most of the team."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "sign-in",
+      "urgency": "high",
+      "first_checks": [
+       "sso_config",
+       "auth_logs"
+      ]
+     },
+     "tokens": 168
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "sso_config",
+      "result": "SSO: SAML enabled, certificate valid, IdP clock offset 412s (limit 300s). Code E-SSO-CLOCK"
+     },
+     "tokens": 20778
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "12 of last 20 sign-ins failed: SAML assertion not yet valid. Code E-SSO-CLOCK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-SSO-CLOCK",
+      "cause": "The identity provider clock is 412 seconds ahead of AcmeBoard, which is beyond the allowed 300-second clock tolerance. That makes SAML assertions fail as 'not yet valid' for many users.",
+      "fix_steps": "1. Go to Workspace > Security > SSO.\n2. Review the clock tolerance setting.\n3. Fix the time drift on the identity provider side so its clock matches real time more closely.\n4. If your identity team needs a temporary workaround, increase the clock tolerance only within your security policy limits.\n5. Save the SSO settings, then have a test user sign in again.\n6. Keep SSO settings and IdP time in sync so the error does not return.",
+      "confirm_with": "Run sso_config again and confirm the IdP clock offset is within the 300-second tolerance and no E-SSO-CLOCK appears in auth_logs.",
+      "customer_reply": "Thanks for the report. We found that the sign-in problem is caused by clock drift between AcmeBoard and your identity provider. Once the IdP time is corrected, SAML sign-in should work again for the team.",
+      "used_memory_ids": []
+     },
+     "tokens": 21106
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-SSO-CLOCK, gives a concrete fix with an exact menu path (Workspace > Security > SSO), includes a plain-language customer reply, and the error code is present in the evidence. The root cause and confirmation step are specific and actionable."
+     },
+     "tokens": 861
+    }
+   ],
+   "tokens_in": 42504,
+   "tokens_out": 409,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SSO-CLOCK",
+    "cause": "The identity provider clock is 412 seconds ahead of AcmeBoard, which is beyond the allowed 300-second clock tolerance. That makes SAML assertions fail as 'not yet valid' for many users.",
+    "fix_steps": "1. Go to Workspace > Security > SSO.\n2. Review the clock tolerance setting.\n3. Fix the time drift on the identity provider side so its clock matches real time more closely.\n4. If your identity team needs a temporary workaround, increase the clock tolerance only within your security policy limits.\n5. Save the SSO settings, then have a test user sign in again.\n6. Keep SSO settings and IdP time in sync so the error does not return.",
+    "confirm_with": "Run sso_config again and confirm the IdP clock offset is within the 300-second tolerance and no E-SSO-CLOCK appears in auth_logs.",
+    "customer_reply": "Thanks for the report. We found that the sign-in problem is caused by clock drift between AcmeBoard and your identity provider. Once the IdP time is corrected, SAML sign-in should work again for the team.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 5045,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42913
+  },
+  {
+   "ticket": {
+    "id": "T-033",
+    "issue": "E-EXPORT-FONT",
+    "text": "Export fails immediately on boards that use our old custom typeface."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "export",
+      "urgency": "normal",
+      "first_checks": [
+       "export_queue",
+       "render_logs"
+      ]
+     },
+     "tokens": 161
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "export_queue",
+      "result": "Job 77310 state=FAILED after 6s. Code E-EXPORT-FONT"
+     },
+     "tokens": 20770
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "render_logs",
+      "result": "ERROR font 'Brandon Grotesk Custom' not found in workspace fonts. Code E-EXPORT-FONT"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-EXPORT-FONT",
+      "cause": "The export job failed because the board references a custom font that is no longer available in the workspace font list. The render logs show: font 'Brandon Grotesk Custom' not found in workspace fonts.",
+      "fix_steps": "1. Open the workspace as an owner or admin.\n2. Go to Workspace > Brand.\n3. Check the Custom fonts list and re-upload or restore the missing font used by the board.\n4. Save the brand kit changes.\n5. Re-run the export from Board > Export.\n6. If the board should not use that typeface anymore, open the board and change the text to an available font, then export again.",
+      "confirm_with": "run_diagnostic render_logs",
+      "customer_reply": "We found the issue: the board is using a custom font that the workspace no longer has. Once that font is restored in Workspace > Brand, or the board text is changed to an available font, the export should work again.",
+      "used_memory_ids": []
+     },
+     "tokens": 21050
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution follows policy: it names the diagnosed error code E-EXPORT-FONT from the evidence, gives concrete steps with exact menu paths (Workspace > Brand, Board > Export), and includes a short friendly customer reply. Confirmation diagnostic is also specified (render_logs)."
+     },
+     "tokens": 801
+    }
+   ],
+   "tokens_in": 42417,
+   "tokens_out": 365,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-EXPORT-FONT",
+    "cause": "The export job failed because the board references a custom font that is no longer available in the workspace font list. The render logs show: font 'Brandon Grotesk Custom' not found in workspace fonts.",
+    "fix_steps": "1. Open the workspace as an owner or admin.\n2. Go to Workspace > Brand.\n3. Check the Custom fonts list and re-upload or restore the missing font used by the board.\n4. Save the brand kit changes.\n5. Re-run the export from Board > Export.\n6. If the board should not use that typeface anymore, open the board and change the text to an available font, then export again.",
+    "confirm_with": "run_diagnostic render_logs",
+    "customer_reply": "We found the issue: the board is using a custom font that the workspace no longer has. Once that font is restored in Workspace > Brand, or the board text is changed to an available font, the export should work again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4651,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42782
+  },
+  {
+   "ticket": {
+    "id": "T-034",
+    "issue": "E-WEBHOOK-TLS",
+    "text": "Webhook deliveries failing, the error log mentions a handshake problem."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "webhooks",
+      "urgency": "normal",
+      "first_checks": [
+       "webhook_deliveries",
+       "integrations"
+      ]
+     },
+     "tokens": 164
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "webhook_deliveries",
+      "result": "Last 50 deliveries failed: TLS handshake error, certificate expired 2026-12-02. Paused after 50 failures. Code E-WEBHOOK-TLS"
+     },
+     "tokens": 20745
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-WEBHOOK-TLS",
+      "cause": "Webhook deliveries are failing because the receiving endpoint\u2019s TLS certificate is expired. The webhook was paused after 50 failed deliveries.",
+      "fix_steps": "1. Open **Workspace > Settings > Webhooks**.\n2. Find the paused webhook.\n3. Update the destination endpoint so it uses a valid, unexpired TLS certificate.\n4. Save the webhook settings.\n5. Resume the webhook from the same page.\n6. Confirm deliveries start succeeding again.",
+      "confirm_with": "webhook_deliveries",
+      "customer_reply": "The webhook is failing because the receiver\u2019s TLS certificate expired. Please update the certificate on the receiving endpoint, then resume the webhook in **Workspace > Settings > Webhooks**. After that, deliveries should start working again.",
+      "used_memory_ids": []
+     },
+     "tokens": 20969
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution matches the evidence: E-WEBHOOK-TLS appears in diagnostics, the root cause is named, the fix is concrete with an exact menu path, and the customer reply is short and friendly."
+     },
+     "tokens": 730
+    }
+   ],
+   "tokens_in": 42329,
+   "tokens_out": 279,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-WEBHOOK-TLS",
+    "cause": "Webhook deliveries are failing because the receiving endpoint\u2019s TLS certificate is expired. The webhook was paused after 50 failed deliveries.",
+    "fix_steps": "1. Open **Workspace > Settings > Webhooks**.\n2. Find the paused webhook.\n3. Update the destination endpoint so it uses a valid, unexpired TLS certificate.\n4. Save the webhook settings.\n5. Resume the webhook from the same page.\n6. Confirm deliveries start succeeding again.",
+    "confirm_with": "webhook_deliveries",
+    "customer_reply": "The webhook is failing because the receiver\u2019s TLS certificate expired. Please update the certificate on the receiving endpoint, then resume the webhook in **Workspace > Settings > Webhooks**. After that, deliveries should start working again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4163,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42608
+  },
+  {
+   "ticket": {
+    "id": "T-035",
+    "issue": "E-INVITE-EXPIRED",
+    "text": "Someone I invited 5 days ago gets 'invite expired'. How do I get them in?"
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "members",
+      "urgency": "normal",
+      "first_checks": [
+       "workspace_settings",
+       "auth_logs"
+      ]
+     },
+     "tokens": 167
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     },
+     "tokens": 20776
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "auth_logs",
+      "result": "Join attempts rejected: invite token expired (issued 5d ago, TTL 72h). Code E-INVITE-EXPIRED"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-INVITE-EXPIRED",
+      "cause": "The member invite expired before it was accepted. Auth logs show the invite token was issued 5 days ago and the TTL is 72 hours.",
+      "fix_steps": "1. Go to Workspace > Members.\n2. Open Members > Pending.\n3. Find the expired invite.\n4. Cancel it if it is still listed.\n5. Send a new invite to the same email address from Workspace > Members > Invite.\n6. Ask the person to accept the new invite within 72 hours.\n7. If you want to avoid this again, invite them closer to when they can join.",
+      "confirm_with": "auth_logs",
+      "customer_reply": "The invite has expired, which is why they cannot join. Please send a new invite from Workspace > Members > Invite, and have them accept it within 72 hours. If you want, I can also help you check whether the old invite is still sitting in Members > Pending.",
+      "used_memory_ids": []
+     },
+     "tokens": 21052
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it identifies the root cause with error code E-INVITE-EXPIRED, gives concrete menu-path steps to fix it, includes a plain-language customer reply, and the code is present in the diagnostic evidence."
+     },
+     "tokens": 795
+    }
+   ],
+   "tokens_in": 42439,
+   "tokens_out": 351,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-INVITE-EXPIRED",
+    "cause": "The member invite expired before it was accepted. Auth logs show the invite token was issued 5 days ago and the TTL is 72 hours.",
+    "fix_steps": "1. Go to Workspace > Members.\n2. Open Members > Pending.\n3. Find the expired invite.\n4. Cancel it if it is still listed.\n5. Send a new invite to the same email address from Workspace > Members > Invite.\n6. Ask the person to accept the new invite within 72 hours.\n7. If you want to avoid this again, invite them closer to when they can join.",
+    "confirm_with": "auth_logs",
+    "customer_reply": "The invite has expired, which is why they cannot join. Please send a new invite from Workspace > Members > Invite, and have them accept it within 72 hours. If you want, I can also help you check whether the old invite is still sitting in Members > Pending.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4491,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42790
+  },
+  {
+   "ticket": {
+    "id": "T-036",
+    "issue": "E-RATE-BURST",
+    "text": "Our sync job gets throttled with 429s even though usage is low overall."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "api",
+      "urgency": "normal",
+      "first_checks": [
+       "rate_limits",
+       "auth_logs"
+      ]
+     },
+     "tokens": 165
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "rate_limits",
+      "result": "Burst limit hit 340 times in 24h: 120 req in 1s from token 'jira-sync'. Code E-RATE-BURST"
+     },
+     "tokens": 20742
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-RATE-BURST",
+      "cause": "The workspace is hitting the API burst limit, not the hourly limit. The rate_limits diagnostic shows 120 requests in 1 second from token 'jira-sync', which is causing 429 responses even though overall usage is low.",
+      "fix_steps": "1. Reduce the number of requests sent at once from the sync job that uses the 'jira-sync' token.\n2. Batch updates where possible instead of sending many small calls back-to-back.\n3. Add retry handling that waits for the 'Retry-After' header before trying again.\n4. Spread the sync job over time so it stays under the 20 requests per second burst limit.\n5. If the job is polling, switch parts of it to webhooks where possible to lower request volume.\n6. After the change, rerun the sync job and confirm 429s stop appearing in the job logs.",
+      "confirm_with": "rate_limits",
+      "customer_reply": "Your sync job is being throttled because it is sending too many requests in a short burst. Please slow the job down, batch requests where you can, and honor the Retry-After header. That should stop the 429s.",
+      "used_memory_ids": []
+     },
+     "tokens": 21047
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution matches the evidence: it names error code E-RATE-BURST, identifies the concrete cause as burst-limit throttling from the rate_limits diagnostic, gives actionable steps with a clear confirmation check, and includes a short customer-facing reply."
+     },
+     "tokens": 817
+    }
+   ],
+   "tokens_in": 42405,
+   "tokens_out": 366,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-RATE-BURST",
+    "cause": "The workspace is hitting the API burst limit, not the hourly limit. The rate_limits diagnostic shows 120 requests in 1 second from token 'jira-sync', which is causing 429 responses even though overall usage is low.",
+    "fix_steps": "1. Reduce the number of requests sent at once from the sync job that uses the 'jira-sync' token.\n2. Batch updates where possible instead of sending many small calls back-to-back.\n3. Add retry handling that waits for the 'Retry-After' header before trying again.\n4. Spread the sync job over time so it stays under the 20 requests per second burst limit.\n5. If the job is polling, switch parts of it to webhooks where possible to lower request volume.\n6. After the change, rerun the sync job and confirm 429s stop appearing in the job logs.",
+    "confirm_with": "rate_limits",
+    "customer_reply": "Your sync job is being throttled because it is sending too many requests in a short burst. Please slow the job down, batch requests where you can, and honor the Retry-After header. That should stop the 429s.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4995,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42771
+  },
+  {
+   "ticket": {
+    "id": "T-037",
+    "issue": "E-TZ-WORKSPACE",
+    "text": "Dates on cards are wrong by a day for our whole team."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "dates",
+      "urgency": "high",
+      "first_checks": [
+       "workspace_settings",
+       "render_logs"
+      ]
+     },
+     "tokens": 161
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, workspace time zone UTC+14 (Kiribati) but 96% of members are UTC-5. Code E-TZ-WORKSPACE"
+     },
+     "tokens": 20738
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-TZ-WORKSPACE",
+      "cause": "The workspace time zone is set to UTC+14 (Kiribati), while most of the team is in UTC-5. Card due dates are stored as calendar dates and displayed in the workspace time zone, so they appear one day off for most users.",
+      "fix_steps": "Go to Workspace > General. Review the Time zone setting. Change it to the time zone your team uses most often, then save the change. After that, reopen a card with a due date and confirm the date matches the team\u2019s expected local day.",
+      "confirm_with": "workspace_settings",
+      "customer_reply": "I found the issue. Your workspace time zone is set to UTC+14, but most of your team is in UTC-5, so due dates are showing a day off. Please update the workspace time zone in Workspace > General, and the card dates should line up again.",
+      "used_memory_ids": []
+     },
+     "tokens": 20983
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-TZ-WORKSPACE, gives a concrete fix with the exact menu path Workspace > General, and includes a short friendly customer reply. The evidence shows the same error code, and the confirmation check is specified."
+     },
+     "tokens": 759
+    }
+   ],
+   "tokens_in": 42334,
+   "tokens_out": 307,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-TZ-WORKSPACE",
+    "cause": "The workspace time zone is set to UTC+14 (Kiribati), while most of the team is in UTC-5. Card due dates are stored as calendar dates and displayed in the workspace time zone, so they appear one day off for most users.",
+    "fix_steps": "Go to Workspace > General. Review the Time zone setting. Change it to the time zone your team uses most often, then save the change. After that, reopen a card with a due date and confirm the date matches the team\u2019s expected local day.",
+    "confirm_with": "workspace_settings",
+    "customer_reply": "I found the issue. Your workspace time zone is set to UTC+14, but most of your team is in UTC-5, so due dates are showing a day off. Please update the workspace time zone in Workspace > General, and the card dates should line up again.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4475,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42641
+  },
+  {
+   "ticket": {
+    "id": "T-038",
+    "issue": "E-PUSH-TOKEN",
+    "text": "After restoring my phone, AcmeBoard notifications never arrive."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "notifications",
+      "urgency": "normal",
+      "first_checks": [
+       "push_gateway",
+       "auth_logs"
+      ]
+     },
+     "tokens": 160
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "push_gateway",
+      "result": "Deliveries to device ending 9F2A rejected: unregistered token (device restored 2026-12-20). Code E-PUSH-TOKEN"
+     },
+     "tokens": 20737
+    },
+    {
+     "agent": "resolver-b",
+     "action": "submit",
+     "detail": {
+      "code": "E-PUSH-TOKEN",
+      "cause": "The phone was restored, which invalidated the mobile push token on device ending 9F2A. AcmeBoard is rejecting push deliveries because the token is unregistered.",
+      "fix_steps": "1. On the restored phone, open the AcmeBoard app and sign in again.\n2. In AcmeBoard, go to Profile > Notifications and make sure Mobile push is enabled for the events you want.\n3. If needed, sign out of the mobile app and sign back in to register a fresh push token.\n4. If notifications still do not arrive, confirm the device is the one you are currently using and that the app is up to date.",
+      "confirm_with": "push_gateway",
+      "customer_reply": "Your notifications stopped because your phone restore cleared the app\u2019s push token. Signing back in on the phone should register a new one and restore notifications.",
+      "used_memory_ids": []
+     },
+     "tokens": 20981
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The diagnostic evidence shows E-PUSH-TOKEN, and the resolution names that code, gives a concrete fix with the exact menu path Profile > Notifications, and includes a plain-language customer reply. Confirmation is tied to push_gateway as required."
+     },
+     "tokens": 752
+    }
+   ],
+   "tokens_in": 42328,
+   "tokens_out": 302,
+   "llm_calls": 4,
+   "diagnostics": 1,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-PUSH-TOKEN",
+    "cause": "The phone was restored, which invalidated the mobile push token on device ending 9F2A. AcmeBoard is rejecting push deliveries because the token is unregistered.",
+    "fix_steps": "1. On the restored phone, open the AcmeBoard app and sign in again.\n2. In AcmeBoard, go to Profile > Notifications and make sure Mobile push is enabled for the events you want.\n3. If needed, sign out of the mobile app and sign back in to register a fresh push token.\n4. If notifications still do not arrive, confirm the device is the one you are currently using and that the app is up to date.",
+    "confirm_with": "push_gateway",
+    "customer_reply": "Your notifications stopped because your phone restore cleared the app\u2019s push token. Signing back in on the phone should register a new one and restore notifications.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4000,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42630
+  },
+  {
+   "ticket": {
+    "id": "T-039",
+    "issue": "E-SEARCH-STALE",
+    "text": "Search is missing everything created since Friday."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "search",
+      "urgency": "high",
+      "first_checks": [
+       "search_index",
+       "storage_usage"
+      ]
+     },
+     "tokens": 156
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "search_index",
+      "result": "Index lag 3d 4h; reindex worker stalled on board 55120 (corrupt sticky note). Code E-SEARCH-STALE"
+     },
+     "tokens": 20765
+    },
+    {
+     "agent": "resolver-a",
+     "action": "diagnostic",
+     "detail": {
+      "check": "storage_usage",
+      "result": "Storage 3.1 GB of 50 GB. OK"
+     }
+    },
+    {
+     "agent": "resolver-a",
+     "action": "submit",
+     "detail": {
+      "code": "E-SEARCH-STALE",
+      "cause": "The search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note. That is why items created since Friday are not appearing in search.",
+      "fix_steps": "1. Open the affected board and remove or repair the corrupt sticky note on board 55120.\n2. Then go to Workspace > Settings > Search index and restart or reindex the search worker.\n3. Wait for reindexing to complete, then retry the search.\n4. If new items still do not appear, recheck Workspace > Settings > Search index for worker status.",
+      "confirm_with": "Search index",
+      "customer_reply": "I found the cause: search indexing is stuck on one board because of a corrupt sticky note. After that item is fixed and the index is restarted, new content should show up in search again. If you want, I can also help you with the next check to confirm it\u2019s recovered.",
+      "used_memory_ids": []
+     },
+     "tokens": 21041
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "The resolution follows policy: it names the diagnostic error code E-SEARCH-STALE, gives a concrete fix with an exact menu path (Workspace > Settings > Search index), and includes a short friendly customer reply. The diagnostic evidence shows the same error code and cause."
+     },
+     "tokens": 794
+    }
+   ],
+   "tokens_in": 42399,
+   "tokens_out": 357,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": false,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-SEARCH-STALE",
+    "cause": "The search index is stale because the reindex worker is stalled on board 55120 due to a corrupt sticky note. That is why items created since Friday are not appearing in search.",
+    "fix_steps": "1. Open the affected board and remove or repair the corrupt sticky note on board 55120.\n2. Then go to Workspace > Settings > Search index and restart or reindex the search worker.\n3. Wait for reindexing to complete, then retry the search.\n4. If new items still do not appear, recheck Workspace > Settings > Search index for worker status.",
+    "confirm_with": "Search index",
+    "customer_reply": "I found the cause: search indexing is stuck on one board because of a corrupt sticky note. After that item is fixed and the index is restarted, new content should show up in search again. If you want, I can also help you with the next check to confirm it\u2019s recovered.",
+    "used_memory_ids": []
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 5336,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-a",
+   "conversation_id": null,
+   "tokens": 42756
+  },
+  {
+   "ticket": {
+    "id": "T-040",
+    "issue": "E-BILLING-PRORATE",
+    "text": "Two charges on our card after moving to annual billing, please refund one."
+   },
+   "mode": "baseline",
+   "steps": [
+    {
+     "agent": "triage",
+     "action": "classified",
+     "detail": {
+      "category": "billing",
+      "urgency": "high",
+      "first_checks": [
+       "billing_ledger",
+       "workspace_settings"
+      ]
+     },
+     "tokens": 164
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "billing_ledger",
+      "result": "Two charges this month for the same seats: monthly plan US$240 (Dec 3) and annual plan US$2,400 (Dec 9). Monthly invoice not voided. No automatic fix available."
+     },
+     "tokens": 20774
+    },
+    {
+     "agent": "resolver-b",
+     "action": "diagnostic",
+     "detail": {
+      "check": "workspace_settings",
+      "result": "Region us-east, time zone matches members, retention 365d. OK"
+     }
+    },
+    {
+     "agent": "resolver-b",
+     "action": "escalate",
+     "detail": {
+      "reason": "Money must move: customer is requesting a refund for a duplicate charge after switching billing cycle. Billing ledger shows two charges for the same seats and no automatic fix is available.",
+      "checked": "billing_ledger: two charges this month for the same seats (monthly plan US$240 on Dec 3 and annual plan US$2,400 on Dec 9); monthly invoice not voided. workspace_settings: OK."
+     },
+     "tokens": 20950
+    },
+    {
+     "agent": "human",
+     "action": "solved",
+     "detail": {
+      "note": "From Priya (billing specialist, human): when a workspace moves from monthly to annual mid-cycle, the old monthly invoice is not voided. Refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer it takes 5 to 10 business days. Over US$100 needs a team lead's approval. Code E-BILLING-PRORATE."
+     }
+    },
+    {
+     "agent": "reviewer",
+     "action": "approved",
+     "detail": {
+      "approve": true,
+      "note": "Approved. The resolution matches the evidence: billing_ledger shows the duplicate charge and identifies the billing issue. It is a human specialist fix, so the error code may be accepted. The fix is concrete, includes the exact menu path Billing > Invoices > Refund prorated, and gives the confirmation check billing_ledger. The customer reply is short and friendly."
+     },
+     "tokens": 730
+    }
+   ],
+   "tokens_in": 42355,
+   "tokens_out": 263,
+   "llm_calls": 4,
+   "diagnostics": 2,
+   "escalated": true,
+   "reused": [],
+   "first_contact": true,
+   "reopened": false,
+   "result": {
+    "code": "E-BILLING-PRORATE",
+    "cause": "Customer charged twice for seats after switching from monthly to annual",
+    "fix_steps": "Human-only fix: refund the duplicate monthly charge from Billing > Invoices > Refund prorated, and tell the customer the refund takes 5 to 10 business days. Refunds over US$100 need a team lead's approval.",
+    "confirm_with": "billing_ledger",
+    "customer_reply": "A specialist has taken this on; you'll hear back today.",
+    "by": "human"
+   },
+   "approved": true,
+   "learned": null,
+   "ms": 4325,
+   "correct": true,
+   "repeat": true,
+   "resolver": "resolver-b",
+   "conversation_id": null,
+   "tokens": 42618
+  }
+ ],
+ "meko_calls": []
+}

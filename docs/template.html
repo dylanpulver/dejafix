@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DejaFix: support agents that never solve the same ticket twice</title>
+<meta name="description" content="A multi-agent support team on Meko shared memory. Measured against the same agents without it.">
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f5f1;--surface-1:#ffffff;--line:#e4e2dc;--text-primary:#191919;--text-secondary:#5f5f5f;
+ --series-1:#257de0;--series-2:#f47230;--accent:#257de0;--ok:#008a17;--bad:#c23b3b;}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-0:#121212;--surface-1:#191919;--line:#2e2e2e;
+ --text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--accent:#338ced;--ok:#0aac23;--bad:#eb6263;}}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{background:var(--surface-0);color:var(--text-primary);font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:44px;line-height:1.08;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:24px;margin:56px 0 8px;letter-spacing:-.01em}
+.lede{font-size:19px;color:var(--text-secondary);max-width:760px;margin:0}
+.kicker{font:600 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.muted{color:var(--text-secondary)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:32px}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.tile .big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.tile .lbl{color:var(--text-secondary);font-size:14px;margin-top:4px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--text-secondary);margin-bottom:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--text-secondary);font-size:13px}
+svg text{fill:var(--text-secondary);font-size:12px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.12);display:none;z-index:9;max-width:320px}
+.learn{display:grid;gap:10px}
+.lrow{display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.code{font:600 13px ui-monospace,Menlo,monospace}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;background:var(--surface-0)}
+.chip.fix{border-color:var(--bad);color:var(--bad)}
+.explorer{display:grid;grid-template-columns:260px 1fr;gap:16px;margin-top:16px}
+.list{max-height:620px;overflow:auto;background:var(--surface-1);border:1px solid var(--line);border-radius:12px}
+.li{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.li:hover,.li.on{background:var(--surface-0)}
+.li .t{color:var(--text-secondary);font-size:12px}
+.step{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.agent{font:600 12px ui-monospace,Menlo,monospace}
+.why{background:var(--surface-0);border-left:3px solid var(--accent);padding:12px 14px;border-radius:6px;margin:10px 0 4px;font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.seg button{background:var(--surface-1);color:var(--text-primary);border:0;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;margin:4px 0 0;color:var(--text-secondary)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-top:18px}
+.flow span.b{background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+footer{margin-top:64px;font-size:13px;color:var(--text-secondary)}
+a{color:var(--accent)}
+@media (max-width:760px){.explorer{grid-template-columns:1fr}.lrow{grid-template-columns:1fr}h1{font-size:34px}}
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <div class="kicker">ContextCon · Theme 02 · Never Solve It Twice</div>
+  <h1>DejaFix: support agents that never solve the same ticket twice</h1>
+  <p class="lede">A team of AI support agents shares one Meko datapack. When one agent fixes a problem and a reviewer approves it,
+  every other agent knows the fix on the next ticket. When a customer says a fix did not work, a person corrects it, and the
+  corrected fix replaces the wrong one for everyone.</p>
+  <div class="flow">
+    <span class="b">Ticket</span>→<span class="b">Triage agent</span>→<span class="b">Resolver A or B<br><small class="muted">context_search first</small></span>→<span class="b">Diagnostics</span>→<span class="b">Reviewer agent</span>→<span class="b">memory_add<br><small class="muted">approved fixes only</small></span>
+    <span class="muted">· customer reopens → human specialist → corrected memory</span>
+  </div>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Tokens per ticket, in the order tickets arrived</h2>
+  <p class="muted">Every ticket, both runs. The baseline pastes the whole help center into each prompt, the usual way. Meko sends
+  only what context_search returns. Averaged over <span id="nruns"></span>.</p>
+  <div class="card">
+    <div class="legend"><span><span class="sw" style="background:var(--series-2)"></span>Without Meko</span><span><span class="sw" style="background:var(--series-1)"></span>With Meko</span></div>
+    <svg id="perTicket" width="100%" height="260" role="img" aria-label="Tokens per ticket, with and without Meko"></svg>
+  </div>
+
+  <h2>First-time problems against repeat problems</h2>
+  <p class="muted">A repeat is a ticket whose root cause the team has already seen in this run (30 of 40 tickets).</p>
+  <div class="card"><table id="tbl"></table></div>
+
+  <h2>Who learned what, and who used it</h2>
+  <p class="muted">From the first Meko run. Each fix is saved once, by the agent or person who found it, and reused by others.
+  A red chip means the first fix was wrong: the customer reopened, a human corrected it, and the memory was replaced.</p>
+  <div class="card learn" id="learn"></div>
+
+  <h2>Explain any decision</h2>
+  <p class="muted">Pick a ticket. The summary says why the team did what it did; below it is every step, in order, with the
+  tokens it cost. Each ticket is also saved in Meko as a conversation whose plan lists these steps, with every model call's tokens attached, so it shows in the Meko portal.</p>
+  <div class="seg" id="modeSeg"><button data-m="meko" class="on">With Meko</button><button data-m="baseline">Without Meko</button></div>
+  <div class="explorer"><div class="list" id="list"></div><div class="card" id="detail" style="margin-top:0"></div></div>
+
+  <h2>How this was measured</h2>
+  <div class="card" id="method"></div>
+  <footer>DejaFix is open source (MIT). Every ticket, customer, product and log line is synthetic; AcmeBoard is made up.
+  Built by Dylan Pulver for ContextCon. <a href="https://github.com/dylanpulver/dejafix">Source on GitHub</a>.</footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s), fmt = n => n.toLocaleString("en-US");
+const T = D.table, b = T.baseline, m = T.meko;
+$("#nruns").textContent = `${D.runs.meko} runs of each mode (${D.model})`;
+const pct = (a, z) => Math.round(100 * (1 - z / a));
+const reuses = D.traces.meko.filter(t => t.reused.length).length, cross = D.traces.meko.filter(t => t.reused.some(u => u.learned_by && u.learned_by !== t.resolver)).length;
+const tiles = [
+  [pct(b.all.tokens, m.all.tokens) + "%", `fewer tokens per ticket: ${fmt(m.all.tokens)} with Meko against ${fmt(b.all.tokens)} without`],
+  [pct(b.repeat.diagnostics, m.repeat.diagnostics) + "%", `fewer diagnostics on repeat problems: ${m.repeat.diagnostics} against ${b.repeat.diagnostics} per ticket`],
+  [`${m.all.first_contact}%`, `fixed on first contact with Meko, against ${b.all.first_contact}% without: the savings do not cost quality`],
+  [`${D.learning.length} → ${reuses}`, `fixes learned once, then reused on ${reuses} tickets; ${cross} of those by a different agent than the one who learned it`],
+];
+$("#tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><div class="big">${v}</div><div class="lbl">${l}</div></div>`).join("");
+
+// per-ticket grouped bars
+(function () {
+  const svg = $("#perTicket"), W = svg.clientWidth || 1000, H = 260, L = 48, R = 8, Tp = 10, B = 28;
+  const n = D.ids.length, max = Math.max(...D.per_ticket.baseline, ...D.per_ticket.meko);
+  const top = Math.ceil(max / 10000) * 10000, gw = (W - L - R) / n, bw = Math.max(2, (gw - 4) / 2 - 1);
+  const y = v => Tp + (H - Tp - B) * (1 - v / top);
+  let s = "";
+  for (let g = 0; g <= top; g += 10000) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${g / 1000}K</text>`;
+  D.ids.forEach((id, i) => {
+    const x = L + i * gw + 2;
+    [["baseline", "var(--series-2)", 0], ["meko", "var(--series-1)", 1]].forEach(([k, c, j]) => {
+      const v = D.per_ticket[k][i], yy = y(v), h = Math.max(1, y(0) - yy);
+      s += `<path d="M${x + j * (bw + 2)},${y(0)} v${-(h - 3)} q0,-3 3,-3 h${bw - 6} q3,0 3,3 v${h - 3} z" fill="${c}"/>`;
+    });
+    s += `<rect x="${x - 2}" y="${Tp}" width="${gw}" height="${H - Tp - B}" fill="transparent" data-i="${i}"/>`;
+    if (i % 5 === 0) s += `<text x="${x + bw}" y="${H - 8}" text-anchor="middle">${id}</text>`;
+  });
+  svg.innerHTML = s;
+  const tip = $("#tip");
+  svg.addEventListener("mousemove", e => {
+    const i = e.target.dataset && e.target.dataset.i; if (i === undefined) { tip.style.display = "none"; return; }
+    tip.innerHTML = `<b>${D.ids[i]}</b> · ${D.repeat[i] ? "repeat problem" : "first time"}<br>Without Meko: ${fmt(D.per_ticket.baseline[i])} tokens<br>With Meko: ${fmt(D.per_ticket.meko[i])} tokens`;
+    tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px";
+  });
+  svg.addEventListener("mouseleave", () => tip.style.display = "none");
+})();
+
+// table
+(function () {
+  const rows = [["Tokens per ticket", "tokens", fmt], ["Model calls per ticket", "llm_calls", String], ["Diagnostics per ticket", "diagnostics", String],
+    ["Seconds per ticket", "seconds", String], ["Fixed on first contact", "first_contact", v => v + "%"], ["Times a person stepped in*", "human", String]];
+  let h = `<tr><th></th><th>First time, without</th><th>First time, with Meko</th><th>Repeat, without</th><th>Repeat, with Meko</th></tr>`;
+  for (const [l, k, f] of rows) h += `<tr><td>${l}</td><td>${f(b.first[k])}</td><td>${f(m.first[k])}</td><td>${f(b.repeat[k])}</td><td><b>${f(m.repeat[k])}</b></td></tr>`;
+  h += `<tr><td class="muted">Tickets counted</td><td class="muted">${b.first.n}</td><td class="muted">${m.first.n}</td><td class="muted">${b.repeat.n}</td><td class="muted">${m.repeat.n}</td></tr>`;
+  $("#tbl").innerHTML = h + `<tr><td colspan="5" class="muted" style="text-align:left;font-size:13px">* Billing refunds go to a person every time, by policy (money must move), with or without Meko.</td></tr>`;
+})();
+
+// learning
+$("#learn").innerHTML = D.learning.map(l => `<div class="lrow"><div><div class="code">${l.code}</div><div class="muted" style="font-size:13px">saved on ${l.ticket} by ${l.by}</div></div>
+ <div>${l.correction ? '<span class="chip fix">first fix was wrong; corrected by a person</span>' : ""}${l.reused_by.length ? l.reused_by.map(r => `<span class="chip">${r.ticket} · ${r.agent}${r.agent !== l.by ? " (another agent)" : ""}</span>`).join("") : '<span class="muted">not reused yet</span>'}</div></div>`).join("")
+  + `<p class="muted" style="margin:8px 0 0">${D.promoted} fixes reused at least twice were promoted from memory into the datapack's shared knowledge at the end of the run.</p>`;
+
+// explorer
+let mode = "meko";
+function why(t) {
+  const r = t.result;
+  if (t.reused.length) { const u = t.reused[0];
+    return `This looked like <b>${u.code}</b>, which <b>${u.learned_by}</b> solved on <b>${u.ticket}</b>. ${t.resolver} found that fix with context_search, ran one diagnostic (${r.confirm_with}) to confirm it, and applied it. The reviewer checked it against policy and the evidence.`; }
+  if (t.reopened) return `The first answer did not fix it and the customer came back. A human specialist solved it as <b>${r.code}</b>${mode === "meko" ? ", and the corrected fix replaced the old one in shared memory" : ""}.`;
+  if (t.human) return `The diagnostics showed no code the agents could act on and money had to move, so ${t.resolver} handed it to a human specialist, as policy requires. Their fix${mode === "meko" ? " was saved to shared memory" : " was not kept anywhere"}.`;
+  return `Nobody on the team had seen this before. ${t.resolver} ran ${t.diag} diagnostic${t.diag === 1 ? "" : "s"}, found <b>${r.code}</b>, and the reviewer approved the fix${mode === "meko" ? ", so it was saved for every agent" : ""}.`;
+}
+function show(i) {
+  const t = D.traces[mode][i];
+  document.querySelectorAll(".li").forEach((e, j) => e.classList.toggle("on", j === i));
+  const steps = t.steps.map(s => {
+    let d = s.detail, txt;
+    if (s.action === "diagnostic") txt = `<b>${d.check}</b><pre>${d.result}</pre>`;
+    else if (s.action === "context_search") txt = `match: ${d.match_quality} · ${d.memories.length} approved fix${d.memories.length === 1 ? "" : "es"} · ${d.knowledge_hits} help-center passages` + d.memories.map(x => `<pre>${x.score} · ${x.text}</pre>`).join("");
+    else if (s.action === "submit") txt = `<b>${d.code}</b>: ${d.cause}<pre>${d.fix_steps}</pre>`;
+    else txt = `<pre>${typeof d === "string" ? d : JSON.stringify(d, null, 1)}</pre>`;
+    return `<div class="step"><div><div class="agent">${s.agent}</div><div class="muted" style="font-size:12px">${s.action}${s.tokens ? " · " + fmt(s.tokens) + " tok" : ""}</div></div><div>${txt}</div></div>`;
+  }).join("");
+  $("#detail").innerHTML = `<div class="code">${t.id} · ${t.repeat ? "repeat problem" : "first time"} · ${fmt(t.tokens)} tokens · ${t.llm} model calls</div>
+   <p style="margin:6px 0 0"><i>“${t.text}”</i></p><div class="why">${why(t)}</div>
+   <p style="margin:8px 0"><b>Reply to customer:</b> ${t.result.customer_reply || ""}</p>${steps}`;
+}
+function list() {
+  $("#list").innerHTML = D.traces[mode].map((t, i) => `<div class="li" data-i="${i}">${t.id} ${t.reused.length ? "↺" : ""}${t.reopened ? " ✗" : ""}<div class="t">${t.text.slice(0, 60)}…</div></div>`).join("");
+  document.querySelectorAll(".li").forEach(e => e.onclick = () => show(+e.dataset.i));
+  show(D.traces[mode].findIndex(t => t.reused.length) >= 0 ? D.traces[mode].findIndex(t => t.reused.length) : 0);
+}
+document.querySelectorAll("#modeSeg button").forEach(btn => btn.onclick = () => {
+  mode = btn.dataset.m; document.querySelectorAll("#modeSeg button").forEach(x => x.classList.toggle("on", x === btn)); list(); });
+list();
+
+$("#method").innerHTML = `<p><b>Same inputs, same model, same agents.</b> ${D.ids.length} synthetic tickets about 10 root causes, so 30 are repeats.
+Both modes use ${D.model}, the same triage, resolver and reviewer prompts, and the same read-only diagnostics. ${D.runs.meko} runs of each mode.</p>
+<p><b>Without Meko</b> (the usual way): each ticket starts from zero, and the whole help center (33 files, about 20K tokens) is pasted into the resolver's prompt.
+<b>With Meko</b>: the help center is uploaded once to the datapack's knowledge base. Before working, the resolver calls context_search and gets
+up to 4 reviewer-approved fixes plus the relevant help passages. Approved new fixes are saved with memory_add; a fix a human corrects replaces the old one.</p>
+<p><b>Tokens</b> are the model's reported input plus output tokens for every call on a ticket (triage, resolver turns, reviewer). They are also
+sent to Meko with track_token_usage. <b>Quality</b>: a ticket counts as fixed on first contact when the answer names the right error code and the fix
+contains the key action (for example "raster" for the export hang). Otherwise the simulated customer reopens it and a human specialist solves it, so every
+ticket ends solved and the cost of a wrong answer shows up as a person's time.</p>
+<p><b>Meko used:</b> datapack, knowledge base, context_search, memory_add and memory_delete_by_id, memory_promote (fixes reused twice become shared knowledge),
+one conversation per ticket with the step plan and reasoning, track_token_usage on every model call, artifacts (each run's summary), and the self-learning status.
+${D.meko_calls} Meko calls in the first Meko run.</p>
+<p class="muted">Limits: the tickets and diagnostics are synthetic and small; the grader is a keyword check, not a person. The point is the shape of the
+difference: repeat problems get cheaper and more often right, because the team remembers.</p>`;
+</script>
+</body>
+</html>
